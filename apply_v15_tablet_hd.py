@@ -1,0 +1,3729 @@
+import argparse
+import os
+import re
+import shutil
+import subprocess
+import zipfile
+
+SCRATCH = r'C:\Users\Administrator\.gemini\antigravity\scratch'
+ORIG_UNPACKED = os.path.join(SCRATCH, 'apk_unpacked_v15')
+ORIG_BACKUP = os.path.join(SCRATCH, 'apk_unpacked_v15_orig')
+TARGET_BASE = os.path.join(SCRATCH, 'apk_unpacked_v15_tablet')
+BUILD_ROOT = os.path.join(SCRATCH, 'tablet_hd_build')
+ANDROID_JAR = r'C:\dev\tools\android-sdk\platforms\android-35\android.jar'
+D8_BAT = r'C:\dev\tools\android-sdk\build-tools\35.0.0\d8.bat'
+APKTOOL_JAR = os.path.join(SCRATCH, 'apktool.jar')
+SIGNER_JAR = os.path.join(SCRATCH, 'uber-apk-signer-1.3.0.jar')
+
+DESKTOP = r'C:\Users\Administrator\Desktop'
+
+MOD_SPAN_SMALI = """.class public Lcom/godot/game/ModsPage$ModSpanSizeLookup;
+.super Landroidx/recyclerview/widget/GridLayoutManager$SpanSizeLookup;
+.source "ModsPage.java"
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lcom/godot/game/ModsPage;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x9
+    name = "ModSpanSizeLookup"
+.end annotation
+
+
+# instance fields
+.field final mPage:Lcom/godot/game/ModsPage;
+
+.field final mRecyclerView:Landroidx/recyclerview/widget/RecyclerView;
+
+.field final mSpanCount:I
+
+
+# direct methods
+.method public constructor <init>(Lcom/godot/game/ModsPage;I)V
+    .locals 1
+    .param p1, "page"    # Lcom/godot/game/ModsPage;
+    .param p2, "spanCount"    # I
+
+    invoke-direct {p0}, Landroidx/recyclerview/widget/GridLayoutManager$SpanSizeLookup;-><init>()V
+
+    iput-object p1, p0, Lcom/godot/game/ModsPage$ModSpanSizeLookup;->mPage:Lcom/godot/game/ModsPage;
+
+    const/4 v0, 0x0
+
+    iput-object v0, p0, Lcom/godot/game/ModsPage$ModSpanSizeLookup;->mRecyclerView:Landroidx/recyclerview/widget/RecyclerView;
+
+    iput p2, p0, Lcom/godot/game/ModsPage$ModSpanSizeLookup;->mSpanCount:I
+
+    return-void
+.end method
+
+.method public constructor <init>(Landroidx/recyclerview/widget/RecyclerView;I)V
+    .locals 1
+    .param p1, "recyclerView"    # Landroidx/recyclerview/widget/RecyclerView;
+    .param p2, "spanCount"    # I
+
+    invoke-direct {p0}, Landroidx/recyclerview/widget/GridLayoutManager$SpanSizeLookup;-><init>()V
+
+    const/4 v0, 0x0
+
+    iput-object v0, p0, Lcom/godot/game/ModsPage$ModSpanSizeLookup;->mPage:Lcom/godot/game/ModsPage;
+
+    iput-object p1, p0, Lcom/godot/game/ModsPage$ModSpanSizeLookup;->mRecyclerView:Landroidx/recyclerview/widget/RecyclerView;
+
+    iput p2, p0, Lcom/godot/game/ModsPage$ModSpanSizeLookup;->mSpanCount:I
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public getSpanSize(I)I
+    .locals 3
+    .param p1, "position"    # I
+
+    if-gez p1, :cond_check_adapter
+
+    iget v0, p0, Lcom/godot/game/ModsPage$ModSpanSizeLookup;->mSpanCount:I
+
+    return v0
+
+    :cond_check_adapter
+    const/4 v0, 0x0
+
+    iget-object v1, p0, Lcom/godot/game/ModsPage$ModSpanSizeLookup;->mPage:Lcom/godot/game/ModsPage;
+
+    if-eqz v1, :cond_try_rv
+
+    iget-object v0, v1, Lcom/godot/game/ModsPage;->adapter:Lcom/godot/game/ModsPage$ModsListAdapter;
+
+    :cond_try_rv
+    if-nez v0, :cond_got_adapter
+
+    iget-object v1, p0, Lcom/godot/game/ModsPage$ModSpanSizeLookup;->mRecyclerView:Landroidx/recyclerview/widget/RecyclerView;
+
+    if-eqz v1, :cond_got_adapter
+
+    invoke-virtual {v1}, Landroidx/recyclerview/widget/RecyclerView;->getAdapter()Landroidx/recyclerview/widget/RecyclerView$Adapter;
+
+    move-result-object v0
+
+    :cond_got_adapter
+    if-eqz v0, :cond_default
+
+    invoke-virtual {v0}, Landroidx/recyclerview/widget/RecyclerView$Adapter;->getItemCount()I
+
+    move-result v1
+
+    if-ge p1, v1, :cond_default
+
+    invoke-virtual {v0, p1}, Landroidx/recyclerview/widget/RecyclerView$Adapter;->getItemViewType(I)I
+
+    move-result v2
+
+    const/4 v1, 0x2
+
+    if-ne v2, v1, :cond_default
+
+    const/4 v0, 0x1
+
+    return v0
+
+    :cond_default
+    iget v0, p0, Lcom/godot/game/ModsPage$ModSpanSizeLookup;->mSpanCount:I
+
+    return v0
+.end method
+"""
+
+WORKSHOP_SPAN_SMALI = """.class public Lcom/godot/game/SteamWorkshopActivity$WorkshopSpanSizeLookup;
+.super Landroidx/recyclerview/widget/GridLayoutManager$SpanSizeLookup;
+.source "SteamWorkshopActivity.java"
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingClass;
+    value = Lcom/godot/game/SteamWorkshopActivity;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x9
+    name = "WorkshopSpanSizeLookup"
+.end annotation
+
+
+# instance fields
+.field final mActivity:Lcom/godot/game/SteamWorkshopActivity;
+
+.field final mRecyclerView:Landroidx/recyclerview/widget/RecyclerView;
+
+.field final mSpanCount:I
+
+
+# direct methods
+.method public constructor <init>(Lcom/godot/game/SteamWorkshopActivity;I)V
+    .locals 1
+    .param p1, "activity"    # Lcom/godot/game/SteamWorkshopActivity;
+    .param p2, "spanCount"    # I
+
+    invoke-direct {p0}, Landroidx/recyclerview/widget/GridLayoutManager$SpanSizeLookup;-><init>()V
+
+    iput-object p1, p0, Lcom/godot/game/SteamWorkshopActivity$WorkshopSpanSizeLookup;->mActivity:Lcom/godot/game/SteamWorkshopActivity;
+
+    const/4 v0, 0x0
+
+    iput-object v0, p0, Lcom/godot/game/SteamWorkshopActivity$WorkshopSpanSizeLookup;->mRecyclerView:Landroidx/recyclerview/widget/RecyclerView;
+
+    iput p2, p0, Lcom/godot/game/SteamWorkshopActivity$WorkshopSpanSizeLookup;->mSpanCount:I
+
+    return-void
+.end method
+
+.method public constructor <init>(Landroidx/recyclerview/widget/RecyclerView;I)V
+    .locals 1
+    .param p1, "recyclerView"    # Landroidx/recyclerview/widget/RecyclerView;
+    .param p2, "spanCount"    # I
+
+    invoke-direct {p0}, Landroidx/recyclerview/widget/GridLayoutManager$SpanSizeLookup;-><init>()V
+
+    const/4 v0, 0x0
+
+    iput-object v0, p0, Lcom/godot/game/SteamWorkshopActivity$WorkshopSpanSizeLookup;->mActivity:Lcom/godot/game/SteamWorkshopActivity;
+
+    iput-object p1, p0, Lcom/godot/game/SteamWorkshopActivity$WorkshopSpanSizeLookup;->mRecyclerView:Landroidx/recyclerview/widget/RecyclerView;
+
+    iput p2, p0, Lcom/godot/game/SteamWorkshopActivity$WorkshopSpanSizeLookup;->mSpanCount:I
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public getSpanSize(I)I
+    .locals 2
+    .param p1, "position"    # I
+
+    if-gez p1, :cond_check_adapter
+
+    iget v0, p0, Lcom/godot/game/SteamWorkshopActivity$WorkshopSpanSizeLookup;->mSpanCount:I
+
+    return v0
+
+    :cond_check_adapter
+    const/4 v0, 0x0
+
+    iget-object v1, p0, Lcom/godot/game/SteamWorkshopActivity$WorkshopSpanSizeLookup;->mActivity:Lcom/godot/game/SteamWorkshopActivity;
+
+    if-eqz v1, :cond_try_rv
+
+    iget-object v0, v1, Lcom/godot/game/SteamWorkshopActivity;->searchAdapter:Lcom/godot/game/SteamWorkshopActivity$WorkshopListAdapter;
+
+    :cond_try_rv
+    if-nez v0, :cond_got_adapter
+
+    iget-object v1, p0, Lcom/godot/game/SteamWorkshopActivity$WorkshopSpanSizeLookup;->mRecyclerView:Landroidx/recyclerview/widget/RecyclerView;
+
+    if-eqz v1, :cond_got_adapter
+
+    invoke-virtual {v1}, Landroidx/recyclerview/widget/RecyclerView;->getAdapter()Landroidx/recyclerview/widget/RecyclerView$Adapter;
+
+    move-result-object v0
+
+    :cond_got_adapter
+    if-eqz v0, :cond_default
+
+    invoke-virtual {v0}, Landroidx/recyclerview/widget/RecyclerView$Adapter;->getItemCount()I
+
+    move-result v1
+
+    if-ge p1, v1, :cond_default
+
+    invoke-virtual {v0, p1}, Landroidx/recyclerview/widget/RecyclerView$Adapter;->getItemViewType(I)I
+
+    move-result v0
+
+    if-nez v0, :cond_default
+
+    const/4 v0, 0x1
+
+    return v0
+
+    :cond_default
+    iget v0, p0, Lcom/godot/game/SteamWorkshopActivity$WorkshopSpanSizeLookup;->mSpanCount:I
+
+    return v0
+.end method
+"""
+
+
+def run(cmd, cwd=None):
+    print(f">>> {' '.join(cmd)}")
+    res = subprocess.run(cmd, cwd=cwd, check=True)
+    return res
+
+
+def compile_tablet_java_to_smali():
+    print("\n=== 1. Compiling Tablet Java classes -> DEX -> Smali ===")
+    out_stubs = os.path.join(BUILD_ROOT, 'out_stubs')
+    out_src = os.path.join(BUILD_ROOT, 'out_src')
+    out_dex = os.path.join(BUILD_ROOT, 'out_dex')
+    out_smali = os.path.join(BUILD_ROOT, 'out_smali')
+    for d in (out_stubs, out_src, out_dex, out_smali):
+        if os.path.exists(d):
+            shutil.rmtree(d)
+        os.makedirs(d, exist_ok=True)
+
+    stub_files = []
+    for root, _, files in os.walk(os.path.join(BUILD_ROOT, 'stubs')):
+        for f in files:
+            if f.endswith('.java'):
+                stub_files.append(os.path.join(root, f))
+
+    src_files = []
+    for root, _, files in os.walk(os.path.join(BUILD_ROOT, 'src')):
+        for f in files:
+            if f.endswith('.java'):
+                src_files.append(os.path.join(root, f))
+
+    run(['javac', '-encoding', 'UTF-8', '--release', '17', '-cp', ANDROID_JAR, '-d', out_stubs] + stub_files)
+    run(['javac', '-encoding', 'UTF-8', '--release', '17', '-cp', f"{ANDROID_JAR};{out_stubs}", '-d', out_src] + src_files)
+
+    classes_jar = os.path.join(BUILD_ROOT, 'out_classes.jar')
+    with zipfile.ZipFile(classes_jar, 'w', zipfile.ZIP_DEFLATED) as zf:
+        for root, _, files in os.walk(out_src):
+            for f in files:
+                if f.endswith('.class'):
+                    full_p = os.path.join(root, f)
+                    rel_p = os.path.relpath(full_p, out_src).replace('\\', '/')
+                    zf.write(full_p, rel_p)
+
+    run([D8_BAT, '--min-api', '24', '--lib', ANDROID_JAR, '--output', out_dex, classes_jar])
+    run(['java', '-cp', f"{APKTOOL_JAR};{os.path.join(BUILD_ROOT, 'tools')}", 'DexToSmali', os.path.join(out_dex, 'classes.dex'), out_smali])
+
+    generated = []
+    smali_pkg_dir = os.path.join(out_smali, 'com', 'godot', 'game')
+    for fn in os.listdir(smali_pkg_dir):
+        if fn.endswith('.smali'):
+            generated.append(os.path.join(smali_pkg_dir, fn))
+    print(f"Generated {len(generated)} tablet smali files.")
+    return generated
+
+
+def prepare_clean_target_dir():
+    print("\n=== 2. Preparing clean apk_unpacked_v15_tablet workspace ===")
+    # Ensure our extra 5 clean smali files are backed up in apk_unpacked_v15_orig before anything touches them
+    extra_clean_files = [
+        'smali_classes11/com/godot/game/GamePage.smali',
+        'smali_classes11/com/godot/game/GameVersionManagerPage.smali',
+        'smali_classes11/com/godot/game/SettingsPage.smali',
+        'smali_classes11/com/godot/game/AboutPage.smali',
+        'smali_classes11/com/godot/game/ScrollableBottomSheet.smali',
+        'smali_classes11/com/godot/game/SteamWorkshopCatalog.smali',
+        'smali_classes11/com/godot/game/SteamWorkshopActivity$WorkshopItemHolder.smali',
+        'smali_classes11/com/godot/game/ModsPage$ModViewHolder.smali',
+        'smali_classes11/com/godot/game/InGameOverlayController.smali',
+        'smali_classes11/com/godot/game/WorkshopImageViewerActivity.smali',
+        'smali_classes11/com/godot/game/LocalSaveSnapshotManager.smali',
+        'apktool.yml',
+        'smali_classes11/com/godot/game/BuildConfig.smali',
+        'smali_classes11/com/godot/game/ExtraSettingsUpdateChecker.smali',
+    ]
+    for rel in extra_clean_files:
+        bak = os.path.join(ORIG_BACKUP, rel)
+        src = os.path.join(ORIG_UNPACKED, rel)
+        if not os.path.exists(bak):
+            os.makedirs(os.path.dirname(bak), exist_ok=True)
+            shutil.copy2(src, bak)
+
+    if not os.path.exists(TARGET_BASE):
+        print(f"Cloning {ORIG_UNPACKED} -> {TARGET_BASE} (this runs once)...")
+        shutil.copytree('\\\\?\\' + ORIG_UNPACKED, '\\\\?\\' + TARGET_BASE)
+
+    # Restore EVERY clean original file from ORIG_BACKUP into TARGET_BASE
+    restored = 0
+    for root, _, files in os.walk(ORIG_BACKUP):
+        for fn in files:
+            bak_path = os.path.join(root, fn)
+            rel = os.path.relpath(bak_path, ORIG_BACKUP)
+            dst_path = os.path.join(TARGET_BASE, rel)
+            os.makedirs(os.path.dirname(dst_path), exist_ok=True)
+            shutil.copy2(bak_path, dst_path)
+            restored += 1
+    print(f"Restored {restored} pristine baseline files into {TARGET_BASE}.")
+
+
+def replace_once(text, old, new, label):
+    assert old in text, f"Target snippet not found: {label}"
+    count = text.count(old)
+    assert count == 1, f"Expected 1 occurrence for {label}, found {count}"
+    return text.replace(old, new, 1)
+
+
+def patch_extra_settings_ui(classes11):
+    print("\n=== 3. Patching ExtraSettingsUi.smali ===")
+    p = os.path.join(classes11, 'ExtraSettingsUi.smali')
+    with open(p, 'r', encoding='utf-8') as f:
+        c = f.read()
+
+    c = re.sub(
+        r'\.method public static isTablet\(Landroid/content/Context;\)Z.*?\n\.end method',
+        """.method public static isTablet(Landroid/content/Context;)Z
+    .locals 1
+    .param p0, "context"    # Landroid/content/Context;
+
+    const/4 v0, 0x1
+
+    return v0
+.end method""",
+        c,
+        count=1,
+        flags=re.DOTALL,
+    )
+
+    c = re.sub(
+        r'\.method public static isWideLayout\(Landroid/content/Context;\)Z.*?\n\.end method',
+        """.method public static isWideLayout(Landroid/content/Context;)Z
+    .locals 3
+    .param p0, "context"    # Landroid/content/Context;
+
+    invoke-virtual {p0}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/content/res/Resources;->getConfiguration()Landroid/content/res/Configuration;
+
+    move-result-object v0
+
+    iget v1, v0, Landroid/content/res/Configuration;->screenWidthDp:I
+
+    iget v2, v0, Landroid/content/res/Configuration;->screenHeightDp:I
+
+    if-le v1, v2, :cond_fail
+
+    const/16 v2, 0x1e0
+
+    if-lt v1, v2, :cond_fail
+
+    const/4 v1, 0x1
+
+    return v1
+
+    :cond_fail
+    const/4 v1, 0x0
+
+    return v1
+.end method""",
+        c,
+        count=1,
+        flags=re.DOTALL,
+    )
+
+    c = re.sub(
+        r'\.method public static applyPhonePortraitTabletFreeOrientation\(Landroid/app/Activity;\)V.*?\n\.end method',
+        """.method public static applyPhonePortraitTabletFreeOrientation(Landroid/app/Activity;)V
+    .locals 1
+    .param p0, "activity"    # Landroid/app/Activity;
+
+    const/4 v0, -0x1
+
+    invoke-virtual {p0, v0}, Landroid/app/Activity;->setRequestedOrientation(I)V
+
+    return-void
+.end method""",
+        c,
+        count=1,
+        flags=re.DOTALL,
+    )
+
+    # Wide landscape contentMaxWidth: 1280dp (0x44a00000), portrait unchanged 640dp
+    c = replace_once(c, 'const v0, 0x44938000    # 1180.0f', 'const v0, 0x44a00000    # 1280.0f', 'ExtraSettingsUi.contentMaxWidth')
+    # Wide landscape pageHorizontalPadding: 24dp (0x41c00000), portrait unchanged 20dp
+    c = replace_once(c, 'const/high16 v0, 0x41e00000    # 28.0f', 'const/high16 v0, 0x41c00000    # 24.0f', 'ExtraSettingsUi.pageHorizontalPadding')
+
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(c)
+    print("ExtraSettingsUi.smali patched.")
+
+
+def patch_game_page(classes11):
+    print("\n=== 4. Patching GamePage.smali (Landscape Tablet Dashboard) ===")
+    p = os.path.join(classes11, 'GamePage.smali')
+    with open(p, 'r', encoding='utf-8') as f:
+        c = f.read()
+
+    # Compact top bar vertical padding in landscape
+    old_topbar_pad = """    const/high16 v1, 0x41a00000    # 20.0f
+
+    invoke-direct {p0, v1}, Lcom/godot/game/GamePage;->dp(F)I
+
+    move-result v2
+
+    const/high16 v3, 0x41c00000    # 24.0f
+
+    invoke-direct {p0, v3}, Lcom/godot/game/GamePage;->dp(F)I
+
+    move-result v3
+
+    invoke-direct {p0, v1}, Lcom/godot/game/GamePage;->dp(F)I
+
+    move-result v1
+
+    const/high16 v4, 0x41800000    # 16.0f
+
+    invoke-direct {p0, v4}, Lcom/godot/game/GamePage;->dp(F)I
+
+    move-result v4
+
+    invoke-virtual {v0, v2, v3, v1, v4}, Landroid/widget/LinearLayout;->setPadding(IIII)V"""
+
+    new_topbar_pad = """    iget-object v1, p0, Lcom/godot/game/GamePage;->context:Landroid/content/Context;
+
+    invoke-static {v1}, Lcom/godot/game/ExtraSettingsUi;->isWideLayout(Landroid/content/Context;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_gp_bar_port
+
+    const/high16 v1, 0x41c00000    # 24.0f
+
+    invoke-direct {p0, v1}, Lcom/godot/game/GamePage;->dp(F)I
+
+    move-result v2
+
+    const/high16 v3, 0x41600000    # 14.0f
+
+    invoke-direct {p0, v3}, Lcom/godot/game/GamePage;->dp(F)I
+
+    move-result v3
+
+    invoke-direct {p0, v1}, Lcom/godot/game/GamePage;->dp(F)I
+
+    move-result v1
+
+    const/high16 v4, 0x41200000    # 10.0f
+
+    invoke-direct {p0, v4}, Lcom/godot/game/GamePage;->dp(F)I
+
+    move-result v4
+
+    goto :goto_gp_bar_pad
+
+    :cond_gp_bar_port
+    const/high16 v1, 0x41a00000    # 20.0f
+
+    invoke-direct {p0, v1}, Lcom/godot/game/GamePage;->dp(F)I
+
+    move-result v2
+
+    const/high16 v3, 0x41c00000    # 24.0f
+
+    invoke-direct {p0, v3}, Lcom/godot/game/GamePage;->dp(F)I
+
+    move-result v3
+
+    invoke-direct {p0, v1}, Lcom/godot/game/GamePage;->dp(F)I
+
+    move-result v1
+
+    const/high16 v4, 0x41800000    # 16.0f
+
+    invoke-direct {p0, v4}, Lcom/godot/game/GamePage;->dp(F)I
+
+    move-result v4
+
+    :goto_gp_bar_pad
+    invoke-virtual {v0, v2, v3, v1, v4}, Landroid/widget/LinearLayout;->setPadding(IIII)V"""
+
+    c = replace_once(c, old_topbar_pad, new_topbar_pad, 'GamePage.buildTopAppBar padding')
+
+    wide_method_re = re.compile(r'\.method private populateWideContent\(Landroid/widget/LinearLayout;\)V.*?\n\.end method', re.DOTALL)
+    assert wide_method_re.search(c), "populateWideContent not found in GamePage.smali"
+
+    new_wide_method = """.method private populateWideContent(Landroid/widget/LinearLayout;)V
+    .locals 9
+    .param p1, "content"    # Landroid/widget/LinearLayout;
+
+    iget-object v0, p0, Lcom/godot/game/GamePage;->context:Landroid/content/Context;
+
+    invoke-direct {p0}, Lcom/godot/game/GamePage;->buildHeroCard()Landroid/view/View;
+
+    move-result-object v2
+
+    invoke-direct {p0}, Lcom/godot/game/GamePage;->buildStatusRow()Landroid/view/View;
+
+    move-result-object v3
+
+    sget v1, Lcom/godot/game/R$string;->game_maintenance_section:I
+
+    invoke-direct {p0, v1}, Lcom/godot/game/GamePage;->sectionTitle(I)Landroid/widget/TextView;
+
+    move-result-object v4
+
+    invoke-direct {p0}, Lcom/godot/game/GamePage;->maintenanceActions()[Lcom/godot/game/GamePage$ActionSpec;
+
+    move-result-object v1
+
+    const/4 v8, 0x2
+
+    invoke-direct {p0, v1, v8}, Lcom/godot/game/GamePage;->buildActionRow([Lcom/godot/game/GamePage$ActionSpec;I)Landroid/view/View;
+
+    move-result-object v5
+
+    sget v1, Lcom/godot/game/R$string;->game_advanced_tools_section:I
+
+    invoke-direct {p0, v1}, Lcom/godot/game/GamePage;->sectionTitle(I)Landroid/widget/TextView;
+
+    move-result-object v6
+
+    invoke-direct {p0}, Lcom/godot/game/GamePage;->advancedActions()[Lcom/godot/game/GamePage$ActionSpec;
+
+    move-result-object v1
+
+    invoke-direct {p0, v1, v8}, Lcom/godot/game/GamePage;->buildActionRow([Lcom/godot/game/GamePage$ActionSpec;I)Landroid/view/View;
+
+    move-result-object v7
+
+    move-object v1, p1
+
+    invoke-static/range {v0 .. v7}, Lcom/godot/game/TabletGamePageLayout;->populateWide(Landroid/content/Context;Landroid/widget/LinearLayout;Landroid/view/View;Landroid/view/View;Landroid/widget/TextView;Landroid/view/View;Landroid/widget/TextView;Landroid/view/View;)V
+
+    return-void
+.end method"""
+
+    c = wide_method_re.sub(new_wide_method, c, count=1)
+
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(c)
+    print("GamePage.smali patched.")
+
+
+def patch_mods_page(classes11):
+    print("\n=== 5. Patching ModsPage.smali (Tablet Header, Adaptive 2/3-Col Grid, Centered Dock) ===")
+    p = os.path.join(classes11, 'ModsPage.smali')
+    with open(p, 'r', encoding='utf-8') as f:
+        c = f.read()
+
+    c = replace_once(
+        c,
+        '.field private adapter:Lcom/godot/game/ModsPage$ModsListAdapter;',
+        '.field public adapter:Lcom/godot/game/ModsPage$ModsListAdapter;',
+        'ModsPage.adapter visibility',
+    )
+    c = replace_once(
+        c,
+        '.field private final actions:Lcom/godot/game/ExtraSettingsActions;',
+        '.field public final actions:Lcom/godot/game/ExtraSettingsActions;',
+        'ModsPage.actions visibility',
+    )
+    c = replace_once(
+        c,
+        '.field private final context:Landroid/content/Context;',
+        '.field public final context:Landroid/content/Context;',
+        'ModsPage.context visibility',
+    )
+    c = replace_once(
+        c,
+        '.field private final repository:Lcom/godot/game/ExtraSettingsRepository;',
+        '.field public final repository:Lcom/godot/game/ExtraSettingsRepository;',
+        'ModsPage.repository visibility',
+    )
+
+    old_top_margin = """    iget-object v6, p0, Lcom/godot/game/ModsPage;->context:Landroid/content/Context;
+
+    const/high16 v7, 0x41000000    # 8.0f
+
+    invoke-static {v6, v7}, Lcom/godot/game/ExtraSettingsUi;->dp(Landroid/content/Context;F)I
+
+    move-result v6
+
+    iput v6, v3, Landroidx/recyclerview/widget/RecyclerView$LayoutParams;->topMargin:I"""
+
+    new_top_margin = """    iget-object v6, p0, Lcom/godot/game/ModsPage;->context:Landroid/content/Context;
+
+    invoke-static {v6}, Lcom/godot/game/ExtraSettingsUi;->isWideLayout(Landroid/content/Context;)Z
+
+    move-result v6
+
+    if-eqz v6, :cond_mod_card_port
+
+    iput v1, v3, Landroidx/recyclerview/widget/RecyclerView$LayoutParams;->topMargin:I
+
+    goto :goto_mod_card_margin
+
+    :cond_mod_card_port
+    iget-object v6, p0, Lcom/godot/game/ModsPage;->context:Landroid/content/Context;
+
+    const/high16 v7, 0x41000000    # 8.0f
+
+    invoke-static {v6, v7}, Lcom/godot/game/ExtraSettingsUi;->dp(Landroid/content/Context;F)I
+
+    move-result v6
+
+    iput v6, v3, Landroidx/recyclerview/widget/RecyclerView$LayoutParams;->topMargin:I
+
+    :goto_mod_card_margin"""
+
+    c = replace_once(c, old_top_margin, new_top_margin, 'ModsPage.createModCardShell topMargin')
+
+    # In build(): after topBar + compactActions + recyclerView + adapter are built, apply TabletModsPageLayout in wide mode
+    old_build_header_hook = """    .line 180
+    invoke-direct {p0}, Lcom/godot/game/ModsPage;->buildTopBar()Landroid/view/View;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    .line 181
+    invoke-direct {p0}, Lcom/godot/game/ModsPage;->buildCompactActions()Landroid/view/View;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V"""
+
+    new_build_header_hook = """    .line 180
+    invoke-direct {p0}, Lcom/godot/game/ModsPage;->buildTopBar()Landroid/view/View;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    .line 181
+    invoke-direct {p0}, Lcom/godot/game/ModsPage;->buildCompactActions()Landroid/view/View;
+
+    move-result-object v4
+
+    invoke-virtual {v1, v4}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    iget-object v5, p0, Lcom/godot/game/ModsPage;->context:Landroid/content/Context;
+
+    invoke-static {v5}, Lcom/godot/game/ExtraSettingsUi;->isWideLayout(Landroid/content/Context;)Z
+
+    move-result v6
+
+    if-eqz v6, :cond_mods_port_hdr
+
+    invoke-static {v5, v1, v2, v4}, Lcom/godot/game/TabletModsPageLayout;->applyWideHeader(Landroid/content/Context;Landroid/widget/LinearLayout;Landroid/view/View;Landroid/view/View;)V
+
+    goto :goto_mods_hdr_done
+
+    :cond_mods_port_hdr
+    invoke-static {v5, v2}, Lcom/godot/game/TabletModsPageLayout;->stylePortraitTopBar(Landroid/content/Context;Landroid/view/View;)V
+
+    :goto_mods_hdr_done"""
+
+    c = replace_once(c, old_build_header_hook, new_build_header_hook, 'ModsPage.build header hook')
+
+    old_rv_attach = """    iget-object v6, p0, Lcom/godot/game/ModsPage;->recyclerView:Landroidx/recyclerview/widget/RecyclerView;
+
+    iget-object v7, p0, Lcom/godot/game/ModsPage;->adapter:Lcom/godot/game/ModsPage$ModsListAdapter;
+
+    invoke-virtual {v6, v7}, Landroidx/recyclerview/widget/RecyclerView;->setAdapter(Landroidx/recyclerview/widget/RecyclerView$Adapter;)V"""
+
+    new_rv_attach = """    iget-object v6, p0, Lcom/godot/game/ModsPage;->recyclerView:Landroidx/recyclerview/widget/RecyclerView;
+
+    iget-object v7, p0, Lcom/godot/game/ModsPage;->adapter:Lcom/godot/game/ModsPage$ModsListAdapter;
+
+    invoke-virtual {v6, v7}, Landroidx/recyclerview/widget/RecyclerView;->setAdapter(Landroidx/recyclerview/widget/RecyclerView$Adapter;)V
+
+    iget-object v7, p0, Lcom/godot/game/ModsPage;->context:Landroid/content/Context;
+
+    invoke-static {v7}, Lcom/godot/game/ExtraSettingsUi;->isWideLayout(Landroid/content/Context;)Z
+
+    move-result v6
+
+    if-eqz v6, :cond_skip_wide_mods_rv
+
+    iget-object v6, p0, Lcom/godot/game/ModsPage;->recyclerView:Landroidx/recyclerview/widget/RecyclerView;
+
+    invoke-static {v7, v6, p0}, Lcom/godot/game/TabletModsPageLayout;->configureWideRecyclerView(Landroid/content/Context;Landroidx/recyclerview/widget/RecyclerView;Lcom/godot/game/ModsPage;)V
+
+    :cond_skip_wide_mods_rv"""
+
+    c = replace_once(c, old_rv_attach, new_rv_attach, 'ModsPage.build wide recyclerView')
+
+    # Constrain bottomPanelParams in landscape
+    old_bp = """.method private bottomPanelParams()Landroid/widget/FrameLayout$LayoutParams;
+    .locals 5
+
+    .line 439"""
+    new_bp = """.method private bottomPanelParams()Landroid/widget/FrameLayout$LayoutParams;
+    .locals 5
+
+    iget-object v0, p0, Lcom/godot/game/ModsPage;->context:Landroid/content/Context;
+
+    invoke-static {v0}, Lcom/godot/game/ExtraSettingsUi;->isWideLayout(Landroid/content/Context;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_bp_port
+
+    invoke-static {v0}, Lcom/godot/game/TabletModsPageLayout;->buildWideBottomPanelParams(Landroid/content/Context;)Landroid/widget/FrameLayout$LayoutParams;
+
+    move-result-object v0
+
+    return-object v0
+
+    :cond_bp_port
+    .line 439"""
+
+    c = replace_once(c, old_bp, new_bp, 'ModsPage.bottomPanelParams')
+
+    # Expose tabletReloadMods / tabletShowMessage on ModsPage and hook Share / Import / Bisect into MOD 方案 menu
+    old_profiles_show = """    invoke-virtual {v4, v8}, Landroidx/appcompat/widget/PopupMenu;->setOnMenuItemClickListener(Landroidx/appcompat/widget/PopupMenu$OnMenuItemClickListener;)V
+
+    .line 581
+    invoke-virtual {v4}, Landroidx/appcompat/widget/PopupMenu;->show()V"""
+    new_profiles_show = """    invoke-virtual {v4, v8}, Landroidx/appcompat/widget/PopupMenu;->setOnMenuItemClickListener(Landroidx/appcompat/widget/PopupMenu$OnMenuItemClickListener;)V
+
+    invoke-static {v1, v7}, Lcom/godot/game/TabletModAssistantHelper;->augmentProfilesMenu(Lcom/godot/game/ModsPage;Landroid/view/Menu;)V
+
+    .line 581
+    invoke-virtual {v4}, Landroidx/appcompat/widget/PopupMenu;->show()V"""
+    c = replace_once(c, old_profiles_show, new_profiles_show, 'ModsPage.showProfilesMenu augment')
+
+    old_profiles_click_none = """    :cond_2
+    const/4 v1, 0x0
+
+    return v1
+.end method"""
+    new_profiles_click_none = """    :cond_2
+    invoke-interface {p3}, Landroid/view/MenuItem;->getItemId()I
+
+    move-result v0
+
+    invoke-static {p0, v0}, Lcom/godot/game/TabletModAssistantHelper;->handleProfilesMenuItem(Lcom/godot/game/ModsPage;I)Z
+
+    move-result v0
+
+    if-eqz v0, :cond_assist_none
+
+    return v2
+
+    :cond_assist_none
+    const/4 v1, 0x0
+
+    return v1
+.end method
+
+.method public tabletReloadMods()V
+    .locals 1
+
+    const/4 v0, 0x1
+
+    invoke-direct {p0, v0}, Lcom/godot/game/ModsPage;->refreshList(Z)V
+
+    return-void
+.end method
+
+.method public tabletShowMessage(Ljava/lang/String;)V
+    .locals 1
+    .param p1, "message"    # Ljava/lang/String;
+
+    iget-object v0, p0, Lcom/godot/game/ModsPage;->actions:Lcom/godot/game/ExtraSettingsActions;
+
+    if-eqz v0, :cond_0
+
+    invoke-interface {v0, p1}, Lcom/godot/game/ExtraSettingsActions;->showMessage(Ljava/lang/String;)V
+
+    :cond_0
+    return-void
+.end method"""
+    c = replace_once(c, old_profiles_click_none, new_profiles_click_none, 'ModsPage.showProfilesMenu click & bridges')
+
+    old_mods_dialog_desc = """    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
+
+    move-result-object v3
+
+    iget-object v4, p1, Lcom/godot/game/ExtraSettingsRepository$ModEntry;->description:Ljava/lang/String;
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;"""
+    new_mods_dialog_desc = """    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
+
+    move-result-object v3
+
+    iget-object v4, p1, Lcom/godot/game/ExtraSettingsRepository$ModEntry;->description:Ljava/lang/String;
+
+    invoke-static {v4}, Lcom/godot/game/TabletUiHelper;->formatWorkshopDetailDescription(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;"""
+    c = replace_once(c, old_mods_dialog_desc, new_mods_dialog_desc, 'ModsPage detail dialog BBCode cleanup')
+
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(c)
+
+    # Also clean cached Workshop BBCode from installed ModEntry descriptions in ModsPage$ModViewHolder (both portrait & landscape)
+    mvh_path = os.path.join(classes11, 'ModsPage$ModViewHolder.smali')
+    with open(mvh_path, 'r', encoding='utf-8') as f:
+        mvh = f.read()
+    old_mvh_desc = """    :cond_2
+    iget-object v7, v1, Lcom/godot/game/ExtraSettingsRepository$ModEntry;->description:Ljava/lang/String;
+
+    :goto_0"""
+    new_mvh_desc = """    :cond_2
+    iget-object v7, v1, Lcom/godot/game/ExtraSettingsRepository$ModEntry;->description:Ljava/lang/String;
+
+    invoke-static {v7}, Lcom/godot/game/TabletUiHelper;->formatWorkshopDetailDescription(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v7
+
+    :goto_0"""
+    mvh = replace_once(mvh, old_mvh_desc, new_mvh_desc, 'ModsPage$ModViewHolder description BBCode cleanup')
+
+    old_mvh_long = """    iget-object v7, v0, Lcom/godot/game/ModsPage$ModViewHolder;->this$0:Lcom/godot/game/ModsPage;
+
+    iget-object v8, v1, Lcom/godot/game/ExtraSettingsRepository$ModEntry;->description:Ljava/lang/String;
+
+    invoke-static {v7, v8}, Lcom/godot/game/ModsPage;->-$$Nest$misLongDescription(Lcom/godot/game/ModsPage;Ljava/lang/String;)Z"""
+    new_mvh_long = """    iget-object v7, v0, Lcom/godot/game/ModsPage$ModViewHolder;->this$0:Lcom/godot/game/ModsPage;
+
+    iget-object v8, v1, Lcom/godot/game/ExtraSettingsRepository$ModEntry;->description:Ljava/lang/String;
+
+    invoke-static {v8}, Lcom/godot/game/TabletUiHelper;->formatWorkshopDetailDescription(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v8
+
+    invoke-static {v7, v8}, Lcom/godot/game/ModsPage;->-$$Nest$misLongDescription(Lcom/godot/game/ModsPage;Ljava/lang/String;)Z"""
+    mvh = replace_once(mvh, old_mvh_long, new_mvh_long, 'ModsPage$ModViewHolder isLongDescription BBCode cleanup')
+
+    # O-3: On wide multi-column grid, open full mod description in a clean modal dialog instead of stretching the grid row
+    old_mvh_more = """    .line 2403
+    iget-object v0, p0, Lcom/godot/game/ModsPage$ModViewHolder;->this$0:Lcom/godot/game/ModsPage;
+
+    invoke-static {v0}, Lcom/godot/game/ModsPage;->-$$Nest$fgetfullDescriptionModIds(Lcom/godot/game/ModsPage;)Ljava/util/Set;"""
+    new_mvh_more = """    .line 2403
+    iget-object v0, p0, Lcom/godot/game/ModsPage$ModViewHolder;->this$0:Lcom/godot/game/ModsPage;
+
+    iget-object v1, v0, Lcom/godot/game/ModsPage;->context:Landroid/content/Context;
+
+    invoke-static {v1}, Lcom/godot/game/ExtraSettingsUi;->isWideLayout(Landroid/content/Context;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_mvh_inline_more
+
+    invoke-static {v1, p1}, Lcom/godot/game/TabletModAssistantHelper;->showModDescriptionDialog(Landroid/content/Context;Lcom/godot/game/ExtraSettingsRepository$ModEntry;)V
+
+    return-void
+
+    :cond_mvh_inline_more
+    invoke-static {v0}, Lcom/godot/game/ModsPage;->-$$Nest$fgetfullDescriptionModIds(Lcom/godot/game/ModsPage;)Ljava/util/Set;"""
+    mvh = replace_once(mvh, old_mvh_more, new_mvh_more, 'ModsPage$ModViewHolder wide dialog show_more')
+    with open(mvh_path, 'w', encoding='utf-8') as f:
+        f.write(mvh)
+
+    print("ModsPage.smali & ModsPage$ModViewHolder.smali patched.")
+
+
+def patch_version_manager_page(classes11):
+    print("\n=== 6. Patching GameVersionManagerPage.smali (Master-Detail Dual-Pane Workspace) ===")
+    p = os.path.join(classes11, 'GameVersionManagerPage.smali')
+    with open(p, 'r', encoding='utf-8') as f:
+        c = f.read()
+
+    # 1. Add tabletDetailPane & tabletMasterList fields
+    c = replace_once(
+        c,
+        '.field private final releaseRepository:Lcom/godot/game/CompatPackReleaseRepository;',
+        """.field private final releaseRepository:Lcom/godot/game/CompatPackReleaseRepository;
+
+.field public tabletDetailPane:Landroid/widget/LinearLayout;
+
+.field public tabletMasterList:Landroid/widget/LinearLayout;""",
+        'GameVersionManagerPage fields',
+    )
+
+    # 2. Hook build(): in wide layout, use TabletVersionManagerLayout.buildWideShell(context, tabContent)
+    old_build_tabs = """    iget-object v0, v7, Lcom/godot/game/GameVersionManagerPage;->context:Landroid/content/Context;
+
+    invoke-static {v0}, Lcom/godot/game/ExtraSettingsUi;->vertical(Landroid/content/Context;)Landroid/widget/LinearLayout;
+
+    move-result-object v6
+
+    .line 112
+    .local v6, "tabContent":Landroid/widget/LinearLayout;
+    move-object/from16 v0, p0
+
+    move-object v1, v6
+
+    move-object v2, v11
+
+    move-object v3, v12
+
+    move-object v4, v13
+
+    move-object v5, v14
+
+    move-object v7, v6
+
+    .end local v6    # "tabContent":Landroid/widget/LinearLayout;
+    .local v7, "tabContent":Landroid/widget/LinearLayout;
+    move-object v6, v15
+
+    invoke-direct/range {v0 .. v6}, Lcom/godot/game/GameVersionManagerPage;->buildSegmentedTabs(Landroid/widget/LinearLayout;Lcom/godot/game/PayloadManager$Status;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lcom/godot/game/LaunchProfileManager$LaunchProfile;)Landroid/view/View;
+
+    move-result-object v0
+
+    invoke-static {v10, v0}, Lcom/godot/game/ExtraSettingsUi;->addSmallSpacing(Landroid/widget/LinearLayout;Landroid/view/View;)V
+
+    .line 113
+    invoke-static {v10, v7}, Lcom/godot/game/ExtraSettingsUi;->addSmallSpacing(Landroid/widget/LinearLayout;Landroid/view/View;)V
+
+    .line 114
+    move-object/from16 v0, p0
+
+    move-object v1, v7
+
+    invoke-direct/range {v0 .. v6}, Lcom/godot/game/GameVersionManagerPage;->populateTabContent(Landroid/widget/LinearLayout;Lcom/godot/game/PayloadManager$Status;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lcom/godot/game/LaunchProfileManager$LaunchProfile;)V
+
+    .line 116
+    new-instance v0, Landroid/widget/FrameLayout$LayoutParams;
+
+    const/4 v1, -0x1
+
+    invoke-direct {v0, v1, v1}, Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V
+
+    invoke-virtual {v8, v9, v0}, Landroid/widget/FrameLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    .line 117
+    return-object v8"""
+
+    new_build_tabs = """    iget-object v0, v7, Lcom/godot/game/GameVersionManagerPage;->context:Landroid/content/Context;
+
+    invoke-static {v0}, Lcom/godot/game/ExtraSettingsUi;->vertical(Landroid/content/Context;)Landroid/widget/LinearLayout;
+
+    move-result-object v6
+
+    .line 112
+    .local v6, "tabContent":Landroid/widget/LinearLayout;
+    const/4 v0, 0x0
+
+    iput-object v0, v7, Lcom/godot/game/GameVersionManagerPage;->tabletMasterList:Landroid/widget/LinearLayout;
+
+    iput-object v0, v7, Lcom/godot/game/GameVersionManagerPage;->tabletDetailPane:Landroid/widget/LinearLayout;
+
+    iget-object v1, v7, Lcom/godot/game/GameVersionManagerPage;->context:Landroid/content/Context;
+
+    invoke-static {v1}, Lcom/godot/game/ExtraSettingsUi;->isWideLayout(Landroid/content/Context;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_vm_port_shell
+
+    iget-object v0, v7, Lcom/godot/game/GameVersionManagerPage;->context:Landroid/content/Context;
+
+    invoke-static {v0, v6}, Lcom/godot/game/TabletVersionManagerLayout;->buildWideShell(Landroid/content/Context;Landroid/widget/LinearLayout;)Lcom/godot/game/TabletVersionManagerLayout$WideShellRefs;
+
+    move-result-object v8
+
+    iget-object v0, v8, Lcom/godot/game/TabletVersionManagerLayout$WideShellRefs;->masterList:Landroid/widget/LinearLayout;
+
+    iput-object v0, v7, Lcom/godot/game/GameVersionManagerPage;->tabletMasterList:Landroid/widget/LinearLayout;
+
+    iget-object v0, v8, Lcom/godot/game/TabletVersionManagerLayout$WideShellRefs;->detailPane:Landroid/widget/LinearLayout;
+
+    iput-object v0, v7, Lcom/godot/game/GameVersionManagerPage;->tabletDetailPane:Landroid/widget/LinearLayout;
+
+    move-object/from16 v0, p0
+
+    move-object v1, v6
+
+    move-object v2, v11
+
+    move-object v3, v12
+
+    move-object v4, v13
+
+    move-object v5, v14
+
+    move-object v7, v6
+
+    move-object v6, v15
+
+    invoke-direct/range {v0 .. v6}, Lcom/godot/game/GameVersionManagerPage;->buildSegmentedTabs(Landroid/widget/LinearLayout;Lcom/godot/game/PayloadManager$Status;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lcom/godot/game/LaunchProfileManager$LaunchProfile;)Landroid/view/View;
+
+    move-result-object v0
+
+    invoke-static {v8, v0}, Lcom/godot/game/TabletVersionManagerLayout;->attachHeaderTabs(Lcom/godot/game/TabletVersionManagerLayout$WideShellRefs;Landroid/view/View;)V
+
+    move-object/from16 v0, p0
+
+    move-object v1, v7
+
+    invoke-direct/range {v0 .. v6}, Lcom/godot/game/GameVersionManagerPage;->populateTabContent(Landroid/widget/LinearLayout;Lcom/godot/game/PayloadManager$Status;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lcom/godot/game/LaunchProfileManager$LaunchProfile;)V
+
+    iget-object v0, v8, Lcom/godot/game/TabletVersionManagerLayout$WideShellRefs;->root:Landroid/view/View;
+
+    return-object v0
+
+    :cond_vm_port_shell
+    move-object/from16 v0, p0
+
+    move-object v1, v6
+
+    move-object v2, v11
+
+    move-object v3, v12
+
+    move-object v4, v13
+
+    move-object v5, v14
+
+    move-object v7, v6
+
+    move-object v6, v15
+
+    invoke-direct/range {v0 .. v6}, Lcom/godot/game/GameVersionManagerPage;->buildSegmentedTabs(Landroid/widget/LinearLayout;Lcom/godot/game/PayloadManager$Status;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lcom/godot/game/LaunchProfileManager$LaunchProfile;)Landroid/view/View;
+
+    move-result-object v0
+
+    invoke-static {v10, v0}, Lcom/godot/game/ExtraSettingsUi;->addSmallSpacing(Landroid/widget/LinearLayout;Landroid/view/View;)V
+
+    .line 113
+    invoke-static {v10, v7}, Lcom/godot/game/ExtraSettingsUi;->addSmallSpacing(Landroid/widget/LinearLayout;Landroid/view/View;)V
+
+    .line 114
+    move-object/from16 v0, p0
+
+    move-object v1, v7
+
+    invoke-direct/range {v0 .. v6}, Lcom/godot/game/GameVersionManagerPage;->populateTabContent(Landroid/widget/LinearLayout;Lcom/godot/game/PayloadManager$Status;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lcom/godot/game/LaunchProfileManager$LaunchProfile;)V
+
+    .line 116
+    new-instance v0, Landroid/widget/FrameLayout$LayoutParams;
+
+    const/4 v1, -0x1
+
+    invoke-direct {v0, v1, v1}, Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V
+
+    invoke-virtual {v8, v9, v0}, Landroid/widget/FrameLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    .line 117
+    return-object v8"""
+
+    c = replace_once(c, old_build_tabs, new_build_tabs, 'GameVersionManagerPage.build wide shell')
+
+    # 3. Auto-select active/first row at the end of populateTabContent
+    old_pop_tab = """    if-ne v0, v1, :cond_0
+
+    .line 189
+    invoke-direct {p0, p1, p2, p3, p6}, Lcom/godot/game/GameVersionManagerPage;->populatePayloadsTab(Landroid/widget/LinearLayout;Lcom/godot/game/PayloadManager$Status;Ljava/util/List;Lcom/godot/game/LaunchProfileManager$LaunchProfile;)V
+
+    .line 190
+    return-void
+
+    .line 192
+    :cond_0
+    sget v0, Lcom/godot/game/GameVersionManagerPage;->lastSelectedTab:I
+
+    const/4 v1, 0x3
+
+    if-ne v0, v1, :cond_1
+
+    .line 193
+    invoke-direct {p0, p1, p5, p6}, Lcom/godot/game/GameVersionManagerPage;->populateCompatTab(Landroid/widget/LinearLayout;Ljava/util/List;Lcom/godot/game/LaunchProfileManager$LaunchProfile;)V
+
+    .line 194
+    return-void
+
+    .line 196
+    :cond_1
+    move-object v0, p0
+
+    move-object v1, p1
+
+    move-object v2, p3
+
+    move-object v3, p4
+
+    move-object v4, p5
+
+    move-object v5, p6
+
+    invoke-direct/range {v0 .. v5}, Lcom/godot/game/GameVersionManagerPage;->populateProfilesTab(Landroid/widget/LinearLayout;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lcom/godot/game/LaunchProfileManager$LaunchProfile;)V
+
+    .line 197
+    return-void"""
+
+    new_pop_tab = """    if-ne v0, v1, :cond_0
+
+    .line 189
+    invoke-direct {p0, p1, p2, p3, p6}, Lcom/godot/game/GameVersionManagerPage;->populatePayloadsTab(Landroid/widget/LinearLayout;Lcom/godot/game/PayloadManager$Status;Ljava/util/List;Lcom/godot/game/LaunchProfileManager$LaunchProfile;)V
+
+    goto :goto_vm_tab_done
+
+    .line 192
+    :cond_0
+    sget v0, Lcom/godot/game/GameVersionManagerPage;->lastSelectedTab:I
+
+    const/4 v1, 0x3
+
+    if-ne v0, v1, :cond_1
+
+    .line 193
+    invoke-direct {p0, p1, p5, p6}, Lcom/godot/game/GameVersionManagerPage;->populateCompatTab(Landroid/widget/LinearLayout;Ljava/util/List;Lcom/godot/game/LaunchProfileManager$LaunchProfile;)V
+
+    goto :goto_vm_tab_done
+
+    .line 196
+    :cond_1
+    move-object v0, p0
+
+    move-object v1, p1
+
+    move-object v2, p3
+
+    move-object v3, p4
+
+    move-object v4, p5
+
+    move-object v5, p6
+
+    invoke-direct/range {v0 .. v5}, Lcom/godot/game/GameVersionManagerPage;->populateProfilesTab(Landroid/widget/LinearLayout;Ljava/util/List;Ljava/util/List;Ljava/util/List;Lcom/godot/game/LaunchProfileManager$LaunchProfile;)V
+
+    :goto_vm_tab_done
+    iget-object v0, p0, Lcom/godot/game/GameVersionManagerPage;->tabletMasterList:Landroid/widget/LinearLayout;
+
+    if-eqz v0, :cond_vm_no_autoselect
+
+    iget-object v1, p0, Lcom/godot/game/GameVersionManagerPage;->tabletDetailPane:Landroid/widget/LinearLayout;
+
+    if-eqz v1, :cond_vm_no_autoselect
+
+    iget-object v2, p0, Lcom/godot/game/GameVersionManagerPage;->context:Landroid/content/Context;
+
+    invoke-static {v2, v0, v1}, Lcom/godot/game/TabletVersionManagerLayout;->autoSelectMasterRow(Landroid/content/Context;Landroid/widget/LinearLayout;Landroid/widget/LinearLayout;)V
+
+    :cond_vm_no_autoselect
+    return-void"""
+
+    c = replace_once(c, old_pop_tab, new_pop_tab, 'GameVersionManagerPage.populateTabContent autoSelect')
+
+    # 4. Style selectable rows in populateProfilesTab, populatePayloadsTab, buildCompatPackGroup
+    old_prof_item = """    invoke-direct/range {v0 .. v5}, Lcom/godot/game/GameVersionManagerPage;->listItem(ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroid/view/View$OnClickListener;)Landroid/view/View;
+
+    move-result-object v0
+
+    invoke-static {v7, v0}, Lcom/godot/game/ExtraSettingsUi;->addSmallSpacing(Landroid/widget/LinearLayout;Landroid/view/View;)V
+
+    .line 231
+    .end local v12    # "profile":Lcom/godot/game/LaunchProfileManager$LaunchProfile;"""
+
+    new_prof_item = """    invoke-direct/range {v0 .. v5}, Lcom/godot/game/GameVersionManagerPage;->listItem(ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroid/view/View$OnClickListener;)Landroid/view/View;
+
+    move-result-object v0
+
+    iget-object v1, v6, Lcom/godot/game/GameVersionManagerPage;->tabletMasterList:Landroid/widget/LinearLayout;
+
+    if-eqz v1, :cond_skip_prof_style
+
+    iget-object v1, v6, Lcom/godot/game/GameVersionManagerPage;->context:Landroid/content/Context;
+
+    invoke-static {v1, v0, v15}, Lcom/godot/game/TabletVersionManagerLayout;->styleSelectableRow(Landroid/content/Context;Landroid/view/View;Z)V
+
+    :cond_skip_prof_style
+    invoke-static {v7, v0}, Lcom/godot/game/ExtraSettingsUi;->addSmallSpacing(Landroid/widget/LinearLayout;Landroid/view/View;)V
+
+    .line 231
+    .end local v12    # "profile":Lcom/godot/game/LaunchProfileManager$LaunchProfile;"""
+
+    c = replace_once(c, old_prof_item, new_prof_item, 'GameVersionManagerPage.populateProfilesTab styleRow')
+
+    old_pay_item = """    invoke-direct/range {v0 .. v5}, Lcom/godot/game/GameVersionManagerPage;->listItem(ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroid/view/View$OnClickListener;)Landroid/view/View;
+
+    move-result-object v0
+
+    invoke-static {v7, v0}, Lcom/godot/game/ExtraSettingsUi;->addSmallSpacing(Landroid/widget/LinearLayout;Landroid/view/View;)V
+
+    .line 267
+    .end local v16    # "payload":Lcom/godot/game/LaunchProfileManager$GamePayload;
+    .end local v18    # "selected":Z"""
+
+    new_pay_item = """    invoke-direct/range {v0 .. v5}, Lcom/godot/game/GameVersionManagerPage;->listItem(ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroid/view/View$OnClickListener;)Landroid/view/View;
+
+    move-result-object v0
+
+    iget-object v1, v6, Lcom/godot/game/GameVersionManagerPage;->tabletMasterList:Landroid/widget/LinearLayout;
+
+    if-eqz v1, :cond_skip_pay_style
+
+    iget-object v1, v6, Lcom/godot/game/GameVersionManagerPage;->context:Landroid/content/Context;
+
+    move/from16 v2, v18
+
+    invoke-static {v1, v0, v2}, Lcom/godot/game/TabletVersionManagerLayout;->styleSelectableRow(Landroid/content/Context;Landroid/view/View;Z)V
+
+    :cond_skip_pay_style
+    invoke-static {v7, v0}, Lcom/godot/game/ExtraSettingsUi;->addSmallSpacing(Landroid/widget/LinearLayout;Landroid/view/View;)V
+
+    .line 267
+    .end local v16    # "payload":Lcom/godot/game/LaunchProfileManager$GamePayload;
+    .end local v18    # "selected":Z"""
+
+    c = replace_once(c, old_pay_item, new_pay_item, 'GameVersionManagerPage.populatePayloadsTab styleRow')
+
+    old_compat_item = """    invoke-direct/range {v0 .. v6}, Lcom/godot/game/GameVersionManagerPage;->listItem(ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroid/view/View$OnClickListener;Landroid/text/TextUtils$TruncateAt;)Landroid/view/View;
+
+    move-result-object v0
+
+    .line 370
+    .local v0, "targetItem":Landroid/view/View;"""
+
+    new_compat_item = """    invoke-direct/range {v0 .. v6}, Lcom/godot/game/GameVersionManagerPage;->listItem(ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroid/view/View$OnClickListener;Landroid/text/TextUtils$TruncateAt;)Landroid/view/View;
+
+    move-result-object v0
+
+    iget-object v1, v7, Lcom/godot/game/GameVersionManagerPage;->tabletMasterList:Landroid/widget/LinearLayout;
+
+    if-eqz v1, :cond_skip_compat_style
+
+    iget-object v1, v7, Lcom/godot/game/GameVersionManagerPage;->context:Landroid/content/Context;
+
+    move/from16 v2, v20
+
+    invoke-static {v1, v0, v2}, Lcom/godot/game/TabletVersionManagerLayout;->styleSelectableRow(Landroid/content/Context;Landroid/view/View;Z)V
+
+    :cond_skip_compat_style
+    .line 370
+    .local v0, "targetItem":Landroid/view/View;"""
+
+    c = replace_once(c, old_compat_item, new_compat_item, 'GameVersionManagerPage.buildCompatPackGroup styleRow')
+
+    old_compat_group_ret = """    invoke-virtual {v13, v1}, Lcom/google/android/material/button/MaterialButton;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    .line 392
+    return-object v9"""
+
+    new_compat_group_ret = """    invoke-virtual {v13, v1}, Lcom/google/android/material/button/MaterialButton;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+
+    iget-object v2, v7, Lcom/godot/game/GameVersionManagerPage;->tabletMasterList:Landroid/widget/LinearLayout;
+
+    if-eqz v2, :cond_skip_compat_card
+
+    iget-object v2, v7, Lcom/godot/game/GameVersionManagerPage;->context:Landroid/content/Context;
+
+    invoke-static {v2, v9}, Lcom/godot/game/TabletVersionManagerLayout;->wrapCompatGroupInCard(Landroid/content/Context;Landroid/view/View;)V
+
+    :cond_skip_compat_card
+    .line 392
+    return-object v9"""
+
+    c = replace_once(c, old_compat_group_ret, new_compat_group_ret, 'GameVersionManagerPage.buildCompatPackGroup card wrap')
+
+    # 5. Highlight clicked master item in click lambdas
+    c = replace_once(
+        c,
+        """.method private synthetic lambda$populateProfilesTab$2(Lcom/godot/game/LaunchProfileManager$LaunchProfile;Lcom/godot/game/CompatPackManager$CompatPack;ZLandroid/view/View;)V
+    .locals 0
+    .param p1, "profile"    # Lcom/godot/game/LaunchProfileManager$LaunchProfile;
+    .param p2, "pack"    # Lcom/godot/game/CompatPackManager$CompatPack;
+    .param p3, "selected"    # Z
+    .param p4, "v"    # Landroid/view/View;
+
+    .line 229
+    invoke-direct {p0, p1, p2, p3}, Lcom/godot/game/GameVersionManagerPage;->showProfileSheet(Lcom/godot/game/LaunchProfileManager$LaunchProfile;Lcom/godot/game/CompatPackManager$CompatPack;Z)V""",
+        """.method private synthetic lambda$populateProfilesTab$2(Lcom/godot/game/LaunchProfileManager$LaunchProfile;Lcom/godot/game/CompatPackManager$CompatPack;ZLandroid/view/View;)V
+    .locals 2
+    .param p1, "profile"    # Lcom/godot/game/LaunchProfileManager$LaunchProfile;
+    .param p2, "pack"    # Lcom/godot/game/CompatPackManager$CompatPack;
+    .param p3, "selected"    # Z
+    .param p4, "v"    # Landroid/view/View;
+
+    iget-object v0, p0, Lcom/godot/game/GameVersionManagerPage;->tabletMasterList:Landroid/widget/LinearLayout;
+
+    if-eqz v0, :cond_skip_hl_prof
+
+    iget-object v1, p0, Lcom/godot/game/GameVersionManagerPage;->context:Landroid/content/Context;
+
+    invoke-static {v1, v0, p4}, Lcom/godot/game/TabletVersionManagerLayout;->markSelectedMasterItem(Landroid/content/Context;Landroid/widget/LinearLayout;Landroid/view/View;)V
+
+    :cond_skip_hl_prof
+    .line 229
+    invoke-direct {p0, p1, p2, p3}, Lcom/godot/game/GameVersionManagerPage;->showProfileSheet(Lcom/godot/game/LaunchProfileManager$LaunchProfile;Lcom/godot/game/CompatPackManager$CompatPack;Z)V""",
+        'lambda$populateProfilesTab$2',
+    )
+
+    c = replace_once(
+        c,
+        """.method private synthetic lambda$populatePayloadsTab$7(Lcom/godot/game/LaunchProfileManager$GamePayload;ZLandroid/view/View;)V
+    .locals 0
+    .param p1, "payload"    # Lcom/godot/game/LaunchProfileManager$GamePayload;
+    .param p2, "selected"    # Z
+    .param p3, "v"    # Landroid/view/View;
+
+    .line 265
+    invoke-direct {p0, p1, p2}, Lcom/godot/game/GameVersionManagerPage;->showPayloadSheet(Lcom/godot/game/LaunchProfileManager$GamePayload;Z)V""",
+        """.method private synthetic lambda$populatePayloadsTab$7(Lcom/godot/game/LaunchProfileManager$GamePayload;ZLandroid/view/View;)V
+    .locals 2
+    .param p1, "payload"    # Lcom/godot/game/LaunchProfileManager$GamePayload;
+    .param p2, "selected"    # Z
+    .param p3, "v"    # Landroid/view/View;
+
+    iget-object v0, p0, Lcom/godot/game/GameVersionManagerPage;->tabletMasterList:Landroid/widget/LinearLayout;
+
+    if-eqz v0, :cond_skip_hl_pay
+
+    iget-object v1, p0, Lcom/godot/game/GameVersionManagerPage;->context:Landroid/content/Context;
+
+    invoke-static {v1, v0, p3}, Lcom/godot/game/TabletVersionManagerLayout;->markSelectedMasterItem(Landroid/content/Context;Landroid/widget/LinearLayout;Landroid/view/View;)V
+
+    :cond_skip_hl_pay
+    .line 265
+    invoke-direct {p0, p1, p2}, Lcom/godot/game/GameVersionManagerPage;->showPayloadSheet(Lcom/godot/game/LaunchProfileManager$GamePayload;Z)V""",
+        'lambda$populatePayloadsTab$7',
+    )
+
+    c = replace_once(
+        c,
+        """.method private synthetic lambda$buildCompatPackGroup$12(Lcom/godot/game/CompatPackManager$CompatPack;Landroid/view/View;)V
+    .locals 0
+    .param p1, "pack"    # Lcom/godot/game/CompatPackManager$CompatPack;
+    .param p2, "v"    # Landroid/view/View;
+
+    .line 367
+    invoke-direct {p0, p1}, Lcom/godot/game/GameVersionManagerPage;->showCompatSheet(Lcom/godot/game/CompatPackManager$CompatPack;)V""",
+        """.method private synthetic lambda$buildCompatPackGroup$12(Lcom/godot/game/CompatPackManager$CompatPack;Landroid/view/View;)V
+    .locals 2
+    .param p1, "pack"    # Lcom/godot/game/CompatPackManager$CompatPack;
+    .param p2, "v"    # Landroid/view/View;
+
+    iget-object v0, p0, Lcom/godot/game/GameVersionManagerPage;->tabletMasterList:Landroid/widget/LinearLayout;
+
+    if-eqz v0, :cond_skip_hl_compat
+
+    iget-object v1, p0, Lcom/godot/game/GameVersionManagerPage;->context:Landroid/content/Context;
+
+    invoke-static {v1, v0, p2}, Lcom/godot/game/TabletVersionManagerLayout;->markSelectedMasterItem(Landroid/content/Context;Landroid/widget/LinearLayout;Landroid/view/View;)V
+
+    :cond_skip_hl_compat
+    .line 367
+    invoke-direct {p0, p1}, Lcom/godot/game/GameVersionManagerPage;->showCompatSheet(Lcom/godot/game/CompatPackManager$CompatPack;)V""",
+        'lambda$buildCompatPackGroup$12',
+    )
+
+    # 6. Inline render in showProfileSheet, showPayloadSheet, showCompatSheet when tabletDetailPane != null
+    c = replace_once(
+        c,
+        """    .line 577
+    invoke-direct {p0}, Lcom/godot/game/GameVersionManagerPage;->createBottomSheetDialog()Lcom/google/android/material/bottomsheet/BottomSheetDialog;
+
+    move-result-object v0
+
+    .line 578
+    .local v0, "dialog":Lcom/google/android/material/bottomsheet/BottomSheetDialog;""",
+        """    iget-object v0, p0, Lcom/godot/game/GameVersionManagerPage;->tabletDetailPane:Landroid/widget/LinearLayout;
+
+    if-nez v0, :cond_prof_inline_null
+
+    invoke-direct {p0}, Lcom/godot/game/GameVersionManagerPage;->createBottomSheetDialog()Lcom/google/android/material/bottomsheet/BottomSheetDialog;
+
+    move-result-object v0
+
+    goto :goto_prof_dlg_ready
+
+    :cond_prof_inline_null
+    const/4 v0, 0x0
+
+    :goto_prof_dlg_ready""",
+        'showProfileSheet dialog skip',
+    )
+    c = replace_once(
+        c,
+        """    .line 605
+    invoke-static {v0, v1}, Lcom/godot/game/ScrollableBottomSheet;->setContent(Lcom/google/android/material/bottomsheet/BottomSheetDialog;Landroid/widget/LinearLayout;)V
+
+    .line 606
+    invoke-virtual {v0}, Lcom/google/android/material/bottomsheet/BottomSheetDialog;->show()V""",
+        """    iget-object v5, p0, Lcom/godot/game/GameVersionManagerPage;->tabletDetailPane:Landroid/widget/LinearLayout;
+
+    if-eqz v5, :cond_prof_show_sheet
+
+    iget-object v6, p0, Lcom/godot/game/GameVersionManagerPage;->context:Landroid/content/Context;
+
+    invoke-static {v6, v5, v1}, Lcom/godot/game/TabletVersionManagerLayout;->renderDetailContent(Landroid/content/Context;Landroid/widget/LinearLayout;Landroid/widget/LinearLayout;)V
+
+    goto :goto_prof_done
+
+    :cond_prof_show_sheet
+    invoke-static {v0, v1}, Lcom/godot/game/ScrollableBottomSheet;->setContent(Lcom/google/android/material/bottomsheet/BottomSheetDialog;Landroid/widget/LinearLayout;)V
+
+    invoke-virtual {v0}, Lcom/google/android/material/bottomsheet/BottomSheetDialog;->show()V
+
+    :goto_prof_done""",
+        'showProfileSheet renderDetailContent',
+    )
+
+    c = replace_once(
+        c,
+        """    .line 610
+    move-object v7, p0
+
+    move-object/from16 v8, p1
+
+    invoke-direct {p0}, Lcom/godot/game/GameVersionManagerPage;->createBottomSheetDialog()Lcom/google/android/material/bottomsheet/BottomSheetDialog;
+
+    move-result-object v9
+
+    .line 611
+    .local v9, "dialog":Lcom/google/android/material/bottomsheet/BottomSheetDialog;""",
+        """    .line 610
+    move-object v7, p0
+
+    move-object/from16 v8, p1
+
+    iget-object v0, p0, Lcom/godot/game/GameVersionManagerPage;->tabletDetailPane:Landroid/widget/LinearLayout;
+
+    if-nez v0, :cond_pay_inline_null
+
+    invoke-direct {p0}, Lcom/godot/game/GameVersionManagerPage;->createBottomSheetDialog()Lcom/google/android/material/bottomsheet/BottomSheetDialog;
+
+    move-result-object v9
+
+    goto :goto_pay_dlg_ready
+
+    :cond_pay_inline_null
+    const/4 v9, 0x0
+
+    :goto_pay_dlg_ready
+
+    .line 611
+    .local v9, "dialog":Lcom/google/android/material/bottomsheet/BottomSheetDialog;""",
+        'showPayloadSheet dialog skip',
+    )
+    c = replace_once(
+        c,
+        """    .line 646
+    invoke-static {v9, v10}, Lcom/godot/game/ScrollableBottomSheet;->setContent(Lcom/google/android/material/bottomsheet/BottomSheetDialog;Landroid/widget/LinearLayout;)V
+
+    .line 647
+    invoke-virtual {v9}, Lcom/google/android/material/bottomsheet/BottomSheetDialog;->show()V""",
+        """    iget-object v0, v7, Lcom/godot/game/GameVersionManagerPage;->tabletDetailPane:Landroid/widget/LinearLayout;
+
+    if-eqz v0, :cond_pay_show_sheet
+
+    iget-object v1, v7, Lcom/godot/game/GameVersionManagerPage;->context:Landroid/content/Context;
+
+    invoke-static {v1, v0, v10}, Lcom/godot/game/TabletVersionManagerLayout;->renderDetailContent(Landroid/content/Context;Landroid/widget/LinearLayout;Landroid/widget/LinearLayout;)V
+
+    goto :goto_pay_done
+
+    :cond_pay_show_sheet
+    invoke-static {v9, v10}, Lcom/godot/game/ScrollableBottomSheet;->setContent(Lcom/google/android/material/bottomsheet/BottomSheetDialog;Landroid/widget/LinearLayout;)V
+
+    invoke-virtual {v9}, Lcom/google/android/material/bottomsheet/BottomSheetDialog;->show()V
+
+    :goto_pay_done""",
+        'showPayloadSheet renderDetailContent',
+    )
+
+    c = replace_once(
+        c,
+        """    .line 651
+    invoke-direct {p0}, Lcom/godot/game/GameVersionManagerPage;->createBottomSheetDialog()Lcom/google/android/material/bottomsheet/BottomSheetDialog;
+
+    move-result-object v0
+
+    .line 652
+    .local v0, "dialog":Lcom/google/android/material/bottomsheet/BottomSheetDialog;""",
+        """    iget-object v0, p0, Lcom/godot/game/GameVersionManagerPage;->tabletDetailPane:Landroid/widget/LinearLayout;
+
+    if-nez v0, :cond_compat_inline_null
+
+    invoke-direct {p0}, Lcom/godot/game/GameVersionManagerPage;->createBottomSheetDialog()Lcom/google/android/material/bottomsheet/BottomSheetDialog;
+
+    move-result-object v0
+
+    goto :goto_compat_dlg_ready
+
+    :cond_compat_inline_null
+    const/4 v0, 0x0
+
+    :goto_compat_dlg_ready""",
+        'showCompatSheet dialog skip',
+    )
+    c = replace_once(
+        c,
+        """    .line 677
+    invoke-static {v0, v1}, Lcom/godot/game/ScrollableBottomSheet;->setContent(Lcom/google/android/material/bottomsheet/BottomSheetDialog;Landroid/widget/LinearLayout;)V
+
+    .line 678
+    invoke-virtual {v0}, Lcom/google/android/material/bottomsheet/BottomSheetDialog;->show()V""",
+        """    iget-object v5, p0, Lcom/godot/game/GameVersionManagerPage;->tabletDetailPane:Landroid/widget/LinearLayout;
+
+    if-eqz v5, :cond_compat_show_sheet
+
+    iget-object v6, p0, Lcom/godot/game/GameVersionManagerPage;->context:Landroid/content/Context;
+
+    invoke-static {v6, v5, v1}, Lcom/godot/game/TabletVersionManagerLayout;->renderDetailContent(Landroid/content/Context;Landroid/widget/LinearLayout;Landroid/widget/LinearLayout;)V
+
+    goto :goto_compat_done
+
+    :cond_compat_show_sheet
+    invoke-static {v0, v1}, Lcom/godot/game/ScrollableBottomSheet;->setContent(Lcom/google/android/material/bottomsheet/BottomSheetDialog;Landroid/widget/LinearLayout;)V
+
+    invoke-virtual {v0}, Lcom/google/android/material/bottomsheet/BottomSheetDialog;->show()V
+
+    :goto_compat_done""",
+        'showCompatSheet renderDetailContent',
+    )
+
+    # 7. Make dialog.dismiss() null-safe in all 7 sheet action lambdas
+    old_dismiss = "    invoke-virtual {p1}, Lcom/google/android/material/bottomsheet/BottomSheetDialog;->dismiss()V"
+    parts = c.split(old_dismiss)
+    assert len(parts) - 1 == 7, f"Expected 7 dialog.dismiss() calls in GameVersionManagerPage.smali, found {len(parts) - 1}"
+    out_parts = [parts[0]]
+    for idx, tail in enumerate(parts[1:], 1):
+        safe_dismiss = f"""    if-eqz p1, :cond_skip_d_{idx}
+
+    invoke-virtual {{p1}}, Lcom/google/android/material/bottomsheet/BottomSheetDialog;->dismiss()V
+
+    :cond_skip_d_{idx}"""
+        out_parts.append(safe_dismiss)
+        out_parts.append(tail)
+    c = ''.join(out_parts)
+
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(c)
+    print("GameVersionManagerPage.smali patched.")
+
+
+def patch_settings_page(classes11):
+    print("\n=== 7. Patching SettingsPage.smali (Compact Header + Balanced Multi-Card Grids) ===")
+    p = os.path.join(classes11, 'SettingsPage.smali')
+    with open(p, 'r', encoding='utf-8') as f:
+        c = f.read()
+
+    # 1. Header compact horizontal bar in build() when isWideLayout == true
+    old_hdr = """    invoke-virtual {v2, v5, v6}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    .line 137
+    iget-object v9, p0, Lcom/godot/game/SettingsPage;->context:Landroid/content/Context;"""
+
+    new_hdr = """    invoke-virtual {v2, v5, v6}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+
+    iget-object v9, p0, Lcom/godot/game/SettingsPage;->context:Landroid/content/Context;
+
+    invoke-static {v9}, Lcom/godot/game/ExtraSettingsUi;->isWideLayout(Landroid/content/Context;)Z
+
+    move-result v10
+
+    if-eqz v10, :cond_skip_wide_set_hdr
+
+    const/4 v10, 0x0
+
+    invoke-virtual {v2, v10}, Landroid/widget/LinearLayout;->getChildAt(I)Landroid/view/View;
+
+    move-result-object v10
+
+    const/4 v11, 0x1
+
+    invoke-virtual {v2, v11}, Landroid/widget/LinearLayout;->getChildAt(I)Landroid/view/View;
+
+    move-result-object v11
+
+    invoke-static {v9, v0, v2, v10, v11}, Lcom/godot/game/TabletSettingsPageLayout;->configureWideHeader(Landroid/content/Context;Landroid/widget/LinearLayout;Landroid/widget/LinearLayout;Landroid/view/View;Landroid/view/View;)V
+
+    :cond_skip_wide_set_hdr
+    .line 137
+    iget-object v9, p0, Lcom/godot/game/SettingsPage;->context:Landroid/content/Context;"""
+
+    c = replace_once(c, old_hdr, new_hdr, 'SettingsPage.build header hook')
+
+    # 2. showSettingsSegment: delegate wide layout per segment to TabletSettingsPageLayout
+    old_seg = """    .line 234
+    .local v0, "settings":Lorg/json/JSONObject;
+    sget-object v1, Lcom/godot/game/SettingsPage$SettingsSegment;->INPUT:Lcom/godot/game/SettingsPage$SettingsSegment;
+
+    if-ne p1, v1, :cond_0
+
+    .line 235
+    invoke-direct {p0, v0}, Lcom/godot/game/SettingsPage;->buildInputPresetCard(Lorg/json/JSONObject;)Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0, v0}, Lcom/godot/game/SettingsPage;->buildInputDetailsCard(Lorg/json/JSONObject;)Landroid/view/View;
+
+    move-result-object v2
+
+    filled-new-array {v1, v2}, [Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0, p2, v1}, Lcom/godot/game/SettingsPage;->addResponsiveCards(Landroid/widget/LinearLayout;[Landroid/view/View;)V
+
+    goto :goto_0
+
+    .line 236
+    :cond_0
+    sget-object v1, Lcom/godot/game/SettingsPage$SettingsSegment;->SAVE:Lcom/godot/game/SettingsPage$SettingsSegment;
+
+    if-ne p1, v1, :cond_1
+
+    .line 237
+    invoke-direct {p0}, Lcom/godot/game/SettingsPage;->buildSaveCard()Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0}, Lcom/godot/game/SettingsPage;->buildLocalSaveSnapshotCard()Landroid/view/View;
+
+    move-result-object v2
+
+    invoke-direct {p0}, Lcom/godot/game/SettingsPage;->buildSteamCloudCard()Landroid/view/View;
+
+    move-result-object v3
+
+    invoke-direct {p0}, Lcom/godot/game/SettingsPage;->buildWebDavCloudCard()Landroid/view/View;
+
+    move-result-object v4
+
+    invoke-direct {p0}, Lcom/godot/game/SettingsPage;->buildFullDataBackupCard()Landroid/view/View;
+
+    move-result-object v5
+
+    filled-new-array {v1, v2, v3, v4, v5}, [Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0, p2, v1}, Lcom/godot/game/SettingsPage;->addResponsiveCards(Landroid/widget/LinearLayout;[Landroid/view/View;)V
+
+    goto :goto_0
+
+    .line 238
+    :cond_1
+    sget-object v1, Lcom/godot/game/SettingsPage$SettingsSegment;->SYSTEM:Lcom/godot/game/SettingsPage$SettingsSegment;
+
+    if-ne p1, v1, :cond_2
+
+    .line 239
+    invoke-direct {p0, v0}, Lcom/godot/game/SettingsPage;->buildSystemCard(Lorg/json/JSONObject;)Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0, v0}, Lcom/godot/game/SettingsPage;->buildLanCard(Lorg/json/JSONObject;)Landroid/view/View;
+
+    move-result-object v2
+
+    invoke-direct {p0, v0}, Lcom/godot/game/SettingsPage;->buildLogCard(Lorg/json/JSONObject;)Landroid/view/View;
+
+    move-result-object v3
+
+    filled-new-array {v1, v2, v3}, [Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0, p2, v1}, Lcom/godot/game/SettingsPage;->addResponsiveCards(Landroid/widget/LinearLayout;[Landroid/view/View;)V
+
+    goto :goto_0
+
+    .line 241
+    :cond_2
+    invoke-direct {p0, v0}, Lcom/godot/game/SettingsPage;->buildPresetCard(Lorg/json/JSONObject;)Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0, v0}, Lcom/godot/game/SettingsPage;->buildGraphicsAdvancedCard(Lorg/json/JSONObject;)Landroid/view/View;
+
+    move-result-object v2
+
+    filled-new-array {v1, v2}, [Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0, p2, v1}, Lcom/godot/game/SettingsPage;->addResponsiveCards(Landroid/widget/LinearLayout;[Landroid/view/View;)V"""
+
+    new_seg = """    .line 234
+    .local v0, "settings":Lorg/json/JSONObject;
+    sget-object v1, Lcom/godot/game/SettingsPage$SettingsSegment;->INPUT:Lcom/godot/game/SettingsPage$SettingsSegment;
+
+    if-ne p1, v1, :cond_0
+
+    .line 235
+    invoke-direct {p0, v0}, Lcom/godot/game/SettingsPage;->buildInputPresetCard(Lorg/json/JSONObject;)Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0, v0}, Lcom/godot/game/SettingsPage;->buildInputDetailsCard(Lorg/json/JSONObject;)Landroid/view/View;
+
+    move-result-object v2
+
+    iget-object v3, p0, Lcom/godot/game/SettingsPage;->context:Landroid/content/Context;
+
+    invoke-static {v3}, Lcom/godot/game/ExtraSettingsUi;->isWideLayout(Landroid/content/Context;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_port_input
+
+    invoke-static {v3, p2, v1, v2}, Lcom/godot/game/TabletSettingsPageLayout;->populateInput(Landroid/content/Context;Landroid/widget/LinearLayout;Landroid/view/View;Landroid/view/View;)V
+
+    goto :goto_0
+
+    :cond_port_input
+    filled-new-array {v1, v2}, [Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0, p2, v1}, Lcom/godot/game/SettingsPage;->addResponsiveCards(Landroid/widget/LinearLayout;[Landroid/view/View;)V
+
+    goto :goto_0
+
+    .line 236
+    :cond_0
+    sget-object v1, Lcom/godot/game/SettingsPage$SettingsSegment;->SAVE:Lcom/godot/game/SettingsPage$SettingsSegment;
+
+    if-ne p1, v1, :cond_1
+
+    .line 237
+    invoke-direct {p0}, Lcom/godot/game/SettingsPage;->buildSaveCard()Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0}, Lcom/godot/game/SettingsPage;->buildLocalSaveSnapshotCard()Landroid/view/View;
+
+    move-result-object v2
+
+    invoke-direct {p0}, Lcom/godot/game/SettingsPage;->buildSteamCloudCard()Landroid/view/View;
+
+    move-result-object v3
+
+    invoke-direct {p0}, Lcom/godot/game/SettingsPage;->buildWebDavCloudCard()Landroid/view/View;
+
+    move-result-object v4
+
+    invoke-direct {p0}, Lcom/godot/game/SettingsPage;->buildFullDataBackupCard()Landroid/view/View;
+
+    move-result-object v5
+
+    iget-object v6, p0, Lcom/godot/game/SettingsPage;->context:Landroid/content/Context;
+
+    invoke-static {v6}, Lcom/godot/game/ExtraSettingsUi;->isWideLayout(Landroid/content/Context;)Z
+
+    move-result v7
+
+    if-eqz v7, :cond_port_save
+
+    move-object/from16 v0, v6
+
+    move-object v6, v1
+
+    move-object v7, v2
+
+    move-object v8, v3
+
+    move-object v9, v4
+
+    move-object v10, v5
+
+    move-object v1, p2
+
+    invoke-static/range {v0 .. v5}, Lcom/godot/game/TabletSettingsPageLayout;->populateSave(Landroid/content/Context;Landroid/widget/LinearLayout;Landroid/view/View;Landroid/view/View;Landroid/view/View;Landroid/view/View;)V
+
+    goto :goto_0
+
+    :cond_port_save
+    filled-new-array {v1, v2, v3, v4, v5}, [Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0, p2, v1}, Lcom/godot/game/SettingsPage;->addResponsiveCards(Landroid/widget/LinearLayout;[Landroid/view/View;)V
+
+    goto :goto_0
+
+    .line 238
+    :cond_1
+    sget-object v1, Lcom/godot/game/SettingsPage$SettingsSegment;->SYSTEM:Lcom/godot/game/SettingsPage$SettingsSegment;
+
+    if-ne p1, v1, :cond_2
+
+    .line 239
+    invoke-direct {p0, v0}, Lcom/godot/game/SettingsPage;->buildSystemCard(Lorg/json/JSONObject;)Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0, v0}, Lcom/godot/game/SettingsPage;->buildLanCard(Lorg/json/JSONObject;)Landroid/view/View;
+
+    move-result-object v2
+
+    invoke-direct {p0, v0}, Lcom/godot/game/SettingsPage;->buildLogCard(Lorg/json/JSONObject;)Landroid/view/View;
+
+    move-result-object v3
+
+    iget-object v4, p0, Lcom/godot/game/SettingsPage;->context:Landroid/content/Context;
+
+    invoke-static {v4}, Lcom/godot/game/ExtraSettingsUi;->isWideLayout(Landroid/content/Context;)Z
+
+    move-result v5
+
+    if-eqz v5, :cond_port_sys
+
+    invoke-static {v4, p2, v1, v2, v3}, Lcom/godot/game/TabletSettingsPageLayout;->populateSystem(Landroid/content/Context;Landroid/widget/LinearLayout;Landroid/view/View;Landroid/view/View;Landroid/view/View;)V
+
+    goto :goto_0
+
+    :cond_port_sys
+    filled-new-array {v1, v2, v3}, [Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0, p2, v1}, Lcom/godot/game/SettingsPage;->addResponsiveCards(Landroid/widget/LinearLayout;[Landroid/view/View;)V
+
+    goto :goto_0
+
+    .line 241
+    :cond_2
+    invoke-direct {p0, v0}, Lcom/godot/game/SettingsPage;->buildPresetCard(Lorg/json/JSONObject;)Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0, v0}, Lcom/godot/game/SettingsPage;->buildGraphicsAdvancedCard(Lorg/json/JSONObject;)Landroid/view/View;
+
+    move-result-object v2
+
+    iget-object v3, p0, Lcom/godot/game/SettingsPage;->context:Landroid/content/Context;
+
+    invoke-static {v3}, Lcom/godot/game/ExtraSettingsUi;->isWideLayout(Landroid/content/Context;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_port_gfx
+
+    invoke-static {v3, p2, v1, v2}, Lcom/godot/game/TabletSettingsPageLayout;->populateGraphics(Landroid/content/Context;Landroid/widget/LinearLayout;Landroid/view/View;Landroid/view/View;)V
+
+    goto :goto_0
+
+    :cond_port_gfx
+    filled-new-array {v1, v2}, [Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0, p2, v1}, Lcom/godot/game/SettingsPage;->addResponsiveCards(Landroid/widget/LinearLayout;[Landroid/view/View;)V"""
+
+    # Note: in SAVE block above, check parameter count of populateSave:
+    # populateSave(Context, LinearLayout, View, View, View, View, View) -> 7 args!
+    # In Smali, invoke-static/range can take 7 registers! Let's fix the register setup cleanly (need .locals 11 instead of .locals 6).
+    new_seg = """    .line 234
+    .local v0, "settings":Lorg/json/JSONObject;
+    sget-object v1, Lcom/godot/game/SettingsPage$SettingsSegment;->INPUT:Lcom/godot/game/SettingsPage$SettingsSegment;
+
+    if-ne p1, v1, :cond_0
+
+    .line 235
+    invoke-direct {p0, v0}, Lcom/godot/game/SettingsPage;->buildInputPresetCard(Lorg/json/JSONObject;)Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0, v0}, Lcom/godot/game/SettingsPage;->buildInputDetailsCard(Lorg/json/JSONObject;)Landroid/view/View;
+
+    move-result-object v2
+
+    iget-object v3, p0, Lcom/godot/game/SettingsPage;->context:Landroid/content/Context;
+
+    invoke-static {v3}, Lcom/godot/game/ExtraSettingsUi;->isWideLayout(Landroid/content/Context;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_port_input
+
+    invoke-static {v3, p2, v1, v2}, Lcom/godot/game/TabletSettingsPageLayout;->populateInput(Landroid/content/Context;Landroid/widget/LinearLayout;Landroid/view/View;Landroid/view/View;)V
+
+    goto :goto_0
+
+    :cond_port_input
+    filled-new-array {v1, v2}, [Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0, p2, v1}, Lcom/godot/game/SettingsPage;->addResponsiveCards(Landroid/widget/LinearLayout;[Landroid/view/View;)V
+
+    goto :goto_0
+
+    .line 236
+    :cond_0
+    sget-object v1, Lcom/godot/game/SettingsPage$SettingsSegment;->SAVE:Lcom/godot/game/SettingsPage$SettingsSegment;
+
+    if-ne p1, v1, :cond_1
+
+    .line 237
+    invoke-direct {p0}, Lcom/godot/game/SettingsPage;->buildSaveCard()Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0}, Lcom/godot/game/SettingsPage;->buildLocalSaveSnapshotCard()Landroid/view/View;
+
+    move-result-object v2
+
+    invoke-direct {p0}, Lcom/godot/game/SettingsPage;->buildSteamCloudCard()Landroid/view/View;
+
+    move-result-object v3
+
+    invoke-direct {p0}, Lcom/godot/game/SettingsPage;->buildWebDavCloudCard()Landroid/view/View;
+
+    move-result-object v4
+
+    invoke-direct {p0}, Lcom/godot/game/SettingsPage;->buildFullDataBackupCard()Landroid/view/View;
+
+    move-result-object v5
+
+    iget-object v6, p0, Lcom/godot/game/SettingsPage;->context:Landroid/content/Context;
+
+    invoke-static {v6}, Lcom/godot/game/ExtraSettingsUi;->isWideLayout(Landroid/content/Context;)Z
+
+    move-result v7
+
+    if-eqz v7, :cond_port_save
+
+    move-object v0, v6
+
+    move-object v11, v1
+
+    move-object v1, p2
+
+    move-object v6, v5
+
+    move-object v5, v4
+
+    move-object v4, v3
+
+    move-object v3, v2
+
+    move-object v2, v11
+
+    invoke-static/range {v0 .. v6}, Lcom/godot/game/TabletSettingsPageLayout;->populateSave(Landroid/content/Context;Landroid/widget/LinearLayout;Landroid/view/View;Landroid/view/View;Landroid/view/View;Landroid/view/View;Landroid/view/View;)V
+
+    goto :goto_0
+
+    :cond_port_save
+    filled-new-array {v1, v2, v3, v4, v5}, [Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0, p2, v1}, Lcom/godot/game/SettingsPage;->addResponsiveCards(Landroid/widget/LinearLayout;[Landroid/view/View;)V
+
+    goto :goto_0
+
+    .line 238
+    :cond_1
+    sget-object v1, Lcom/godot/game/SettingsPage$SettingsSegment;->SYSTEM:Lcom/godot/game/SettingsPage$SettingsSegment;
+
+    if-ne p1, v1, :cond_2
+
+    .line 239
+    invoke-direct {p0, v0}, Lcom/godot/game/SettingsPage;->buildSystemCard(Lorg/json/JSONObject;)Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0, v0}, Lcom/godot/game/SettingsPage;->buildLanCard(Lorg/json/JSONObject;)Landroid/view/View;
+
+    move-result-object v2
+
+    invoke-direct {p0, v0}, Lcom/godot/game/SettingsPage;->buildLogCard(Lorg/json/JSONObject;)Landroid/view/View;
+
+    move-result-object v3
+
+    iget-object v4, p0, Lcom/godot/game/SettingsPage;->context:Landroid/content/Context;
+
+    invoke-static {v4}, Lcom/godot/game/ExtraSettingsUi;->isWideLayout(Landroid/content/Context;)Z
+
+    move-result v5
+
+    if-eqz v5, :cond_port_sys
+
+    invoke-static {v4, p2, v1, v2, v3}, Lcom/godot/game/TabletSettingsPageLayout;->populateSystem(Landroid/content/Context;Landroid/widget/LinearLayout;Landroid/view/View;Landroid/view/View;Landroid/view/View;)V
+
+    goto :goto_0
+
+    :cond_port_sys
+    filled-new-array {v1, v2, v3}, [Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0, p2, v1}, Lcom/godot/game/SettingsPage;->addResponsiveCards(Landroid/widget/LinearLayout;[Landroid/view/View;)V
+
+    goto :goto_0
+
+    .line 241
+    :cond_2
+    invoke-direct {p0, v0}, Lcom/godot/game/SettingsPage;->buildPresetCard(Lorg/json/JSONObject;)Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0, v0}, Lcom/godot/game/SettingsPage;->buildGraphicsAdvancedCard(Lorg/json/JSONObject;)Landroid/view/View;
+
+    move-result-object v2
+
+    iget-object v3, p0, Lcom/godot/game/SettingsPage;->context:Landroid/content/Context;
+
+    invoke-static {v3}, Lcom/godot/game/ExtraSettingsUi;->isWideLayout(Landroid/content/Context;)Z
+
+    move-result v4
+
+    if-eqz v4, :cond_port_gfx
+
+    invoke-static {v3, p2, v1, v2}, Lcom/godot/game/TabletSettingsPageLayout;->populateGraphics(Landroid/content/Context;Landroid/widget/LinearLayout;Landroid/view/View;Landroid/view/View;)V
+
+    goto :goto_0
+
+    :cond_port_gfx
+    filled-new-array {v1, v2}, [Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0, p2, v1}, Lcom/godot/game/SettingsPage;->addResponsiveCards(Landroid/widget/LinearLayout;[Landroid/view/View;)V"""
+
+    c = replace_once(
+        c,
+        """.method private showSettingsSegment(Lcom/godot/game/SettingsPage$SettingsSegment;Landroid/widget/LinearLayout;)V
+    .locals 6""",
+        """.method private showSettingsSegment(Lcom/godot/game/SettingsPage$SettingsSegment;Landroid/widget/LinearLayout;)V
+    .locals 12""",
+        'showSettingsSegment locals',
+    )
+    c = replace_once(c, old_seg, new_seg, 'SettingsPage.showSettingsSegment')
+
+    # 3. Constrain bottom sheet width in landscape inside lambda$configureBottomSheetWindow$104
+    c = replace_once(
+        c,
+        """    .line 1021
+    :cond_0
+    return-void
+.end method""",
+        """    .line 1021
+    :cond_0
+    invoke-static {p0}, Lcom/godot/game/TabletUiHelper;->constrainBottomSheetInLandscape(Lcom/google/android/material/bottomsheet/BottomSheetDialog;)V
+
+    return-void
+.end method""",
+        'SettingsPage.lambda$configureBottomSheetWindow$104',
+    )
+
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(c)
+    print("SettingsPage.smali patched.")
+
+
+def patch_about_page(classes11):
+    print("\n=== 8. Patching AboutPage.smali (Balanced 2/3-Col Tablet Grid) ===")
+    p = os.path.join(classes11, 'AboutPage.smali')
+    with open(p, 'r', encoding='utf-8') as f:
+        c = f.read()
+
+    old_build = """.method public build()Landroid/view/View;
+    .locals 7"""
+
+    new_build = """.method public build()Landroid/view/View;
+    .locals 9"""
+
+    c = replace_once(c, old_build, new_build, 'AboutPage.build locals')
+
+    old_body = """    .line 45
+    invoke-direct {p0}, Lcom/godot/game/AboutPage;->authorCard()Landroid/view/View;
+
+    move-result-object v1
+
+    sget v3, Lcom/godot/game/R$drawable;->ic_desktop_windows_24:I
+
+    sget v4, Lcom/godot/game/R$string;->steam_link_title:I
+
+    sget v5, Lcom/godot/game/R$string;->steam_link_desc:I
+
+    const-string v6, "https://store.steampowered.com/app/2868840/Slay_the_Spire_2/"
+
+    invoke-direct {p0, v3, v4, v5, v6}, Lcom/godot/game/AboutPage;->linkCard(IIILjava/lang/String;)Landroid/view/View;
+
+    move-result-object v3
+
+    invoke-direct {p0, v2, v1, v3}, Lcom/godot/game/AboutPage;->addResponsiveCards(Landroid/widget/LinearLayout;Landroid/view/View;Landroid/view/View;)V
+
+    .line 46
+    sget v1, Lcom/godot/game/R$drawable;->ic_download_24:I
+
+    sget v3, Lcom/godot/game/R$string;->download_link_title:I
+
+    sget v4, Lcom/godot/game/R$string;->download_link_desc:I
+
+    const-string v5, "https://pan.quark.cn/s/9e8dcfd284cb"
+
+    invoke-direct {p0, v1, v3, v4, v5}, Lcom/godot/game/AboutPage;->linkCard(IIILjava/lang/String;)Landroid/view/View;
+
+    move-result-object v1
+
+    sget v3, Lcom/godot/game/R$drawable;->ic_error_outline_24:I
+
+    sget v4, Lcom/godot/game/R$string;->issue_feedback_title:I
+
+    sget v5, Lcom/godot/game/R$string;->issue_feedback_desc:I
+
+    const-string v6, "https://github.com/ModinMobileSTS/Sts2MobileLauncher/issues/new"
+
+    invoke-direct {p0, v3, v4, v5, v6}, Lcom/godot/game/AboutPage;->linkCard(IIILjava/lang/String;)Landroid/view/View;
+
+    move-result-object v3
+
+    invoke-direct {p0, v2, v1, v3}, Lcom/godot/game/AboutPage;->addResponsiveCards(Landroid/widget/LinearLayout;Landroid/view/View;Landroid/view/View;)V
+
+    .line 47
+    invoke-direct {p0}, Lcom/godot/game/AboutPage;->updateCheckCard()Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-static {v2, v1}, Lcom/godot/game/ExtraSettingsUi;->addCardSpacing(Landroid/widget/LinearLayout;Landroid/view/View;)V
+
+    .line 48
+    invoke-direct {p0}, Lcom/godot/game/AboutPage;->friendHeader()Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-static {v2, v1}, Lcom/godot/game/ExtraSettingsUi;->addCardSpacing(Landroid/widget/LinearLayout;Landroid/view/View;)V
+
+    .line 49
+    sget v1, Lcom/godot/game/R$drawable;->ic_extension_24:I
+
+    sget v3, Lcom/godot/game/R$string;->friend_link_amethyst_title:I
+
+    sget v4, Lcom/godot/game/R$string;->friend_link_amethyst_desc:I
+
+    const-string v5, "https://github.com/ModinMobileSTS/SlayTheAmethystModded"
+
+    invoke-direct {p0, v1, v3, v4, v5}, Lcom/godot/game/AboutPage;->linkCard(IIILjava/lang/String;)Landroid/view/View;
+
+    move-result-object v1
+
+    sget v3, Lcom/godot/game/R$drawable;->ic_restart_alt_24:I
+
+    sget v4, Lcom/godot/game/R$string;->friend_link_quick_restart_title:I
+
+    sget v5, Lcom/godot/game/R$string;->friend_link_quick_restart_desc:I
+
+    const-string v6, "https://github.com/freude916/sts2-quickRestart"
+
+    invoke-direct {p0, v3, v4, v5, v6}, Lcom/godot/game/AboutPage;->linkCard(IIILjava/lang/String;)Landroid/view/View;
+
+    move-result-object v3
+
+    invoke-direct {p0, v2, v1, v3}, Lcom/godot/game/AboutPage;->addResponsiveCards(Landroid/widget/LinearLayout;Landroid/view/View;Landroid/view/View;)V
+
+    .line 50
+    sget v1, Lcom/godot/game/R$drawable;->ic_code_24:I
+
+    sget v3, Lcom/godot/game/R$string;->friend_link_ritsu_lib_title:I
+
+    sget v4, Lcom/godot/game/R$string;->friend_link_ritsu_lib_desc:I
+
+    const-string v5, "https://github.com/BAKAOLC/STS2-RitsuLib"
+
+    invoke-direct {p0, v1, v3, v4, v5}, Lcom/godot/game/AboutPage;->linkCard(IIILjava/lang/String;)Landroid/view/View;
+
+    move-result-object v1
+
+    sget v3, Lcom/godot/game/R$drawable;->ic_settings_24:I
+
+    sget v4, Lcom/godot/game/R$string;->friend_link_sts2_launcher_mod_manager_title:I
+
+    sget v5, Lcom/godot/game/R$string;->friend_link_sts2_launcher_mod_manager_desc:I
+
+    const-string v6, "https://github.com/iunius612/StS2-Launcher_Mod_Manager"
+
+    invoke-direct {p0, v3, v4, v5, v6}, Lcom/godot/game/AboutPage;->linkCard(IIILjava/lang/String;)Landroid/view/View;
+
+    move-result-object v3
+
+    invoke-direct {p0, v2, v1, v3}, Lcom/godot/game/AboutPage;->addResponsiveCards(Landroid/widget/LinearLayout;Landroid/view/View;Landroid/view/View;)V
+
+    .line 51
+    sget v1, Lcom/godot/game/R$drawable;->ic_steam_24:I
+
+    sget v3, Lcom/godot/game/R$string;->friend_link_workshop_android_downloader_title:I
+
+    sget v4, Lcom/godot/game/R$string;->friend_link_workshop_android_downloader_desc:I
+
+    const-string v5, "https://github.com/Apricityx/WorkshopAndroidDownloader"
+
+    invoke-direct {p0, v1, v3, v4, v5}, Lcom/godot/game/AboutPage;->linkCard(IIILjava/lang/String;)Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-static {v2, v1}, Lcom/godot/game/ExtraSettingsUi;->addCardSpacing(Landroid/widget/LinearLayout;Landroid/view/View;)V"""
+
+    new_body = """    iget-object v1, p0, Lcom/godot/game/AboutPage;->context:Landroid/content/Context;
+
+    invoke-static {v1}, Lcom/godot/game/ExtraSettingsUi;->isWideLayout(Landroid/content/Context;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_about_port
+
+    const/16 v1, 0xb
+
+    new-array v7, v1, [Landroid/view/View;
+
+    invoke-direct {p0}, Lcom/godot/game/AboutPage;->authorCard()Landroid/view/View;
+
+    move-result-object v1
+
+    const/4 v3, 0x0
+
+    aput-object v1, v7, v3
+
+    invoke-direct {p0}, Lcom/godot/game/AboutPage;->updateCheckCard()Landroid/view/View;
+
+    move-result-object v1
+
+    const/4 v3, 0x1
+
+    aput-object v1, v7, v3
+
+    sget v3, Lcom/godot/game/R$drawable;->ic_desktop_windows_24:I
+
+    sget v4, Lcom/godot/game/R$string;->steam_link_title:I
+
+    sget v5, Lcom/godot/game/R$string;->steam_link_desc:I
+
+    const-string v6, "https://store.steampowered.com/app/2868840/Slay_the_Spire_2/"
+
+    invoke-direct {p0, v3, v4, v5, v6}, Lcom/godot/game/AboutPage;->linkCard(IIILjava/lang/String;)Landroid/view/View;
+
+    move-result-object v1
+
+    const/4 v3, 0x2
+
+    aput-object v1, v7, v3
+
+    sget v3, Lcom/godot/game/R$drawable;->ic_download_24:I
+
+    sget v4, Lcom/godot/game/R$string;->download_link_title:I
+
+    sget v5, Lcom/godot/game/R$string;->download_link_desc:I
+
+    const-string v6, "https://pan.quark.cn/s/9e8dcfd284cb"
+
+    invoke-direct {p0, v3, v4, v5, v6}, Lcom/godot/game/AboutPage;->linkCard(IIILjava/lang/String;)Landroid/view/View;
+
+    move-result-object v1
+
+    const/4 v3, 0x3
+
+    aput-object v1, v7, v3
+
+    sget v3, Lcom/godot/game/R$drawable;->ic_error_outline_24:I
+
+    sget v4, Lcom/godot/game/R$string;->issue_feedback_title:I
+
+    sget v5, Lcom/godot/game/R$string;->issue_feedback_desc:I
+
+    const-string v6, "https://github.com/ModinMobileSTS/Sts2MobileLauncher/issues/new"
+
+    invoke-direct {p0, v3, v4, v5, v6}, Lcom/godot/game/AboutPage;->linkCard(IIILjava/lang/String;)Landroid/view/View;
+
+    move-result-object v1
+
+    const/4 v3, 0x4
+
+    aput-object v1, v7, v3
+
+    invoke-direct {p0}, Lcom/godot/game/AboutPage;->friendHeader()Landroid/view/View;
+
+    move-result-object v1
+
+    const/4 v3, 0x5
+
+    aput-object v1, v7, v3
+
+    sget v3, Lcom/godot/game/R$drawable;->ic_extension_24:I
+
+    sget v4, Lcom/godot/game/R$string;->friend_link_amethyst_title:I
+
+    sget v5, Lcom/godot/game/R$string;->friend_link_amethyst_desc:I
+
+    const-string v6, "https://github.com/ModinMobileSTS/SlayTheAmethystModded"
+
+    invoke-direct {p0, v3, v4, v5, v6}, Lcom/godot/game/AboutPage;->linkCard(IIILjava/lang/String;)Landroid/view/View;
+
+    move-result-object v1
+
+    const/4 v3, 0x6
+
+    aput-object v1, v7, v3
+
+    sget v3, Lcom/godot/game/R$drawable;->ic_restart_alt_24:I
+
+    sget v4, Lcom/godot/game/R$string;->friend_link_quick_restart_title:I
+
+    sget v5, Lcom/godot/game/R$string;->friend_link_quick_restart_desc:I
+
+    const-string v6, "https://github.com/freude916/sts2-quickRestart"
+
+    invoke-direct {p0, v3, v4, v5, v6}, Lcom/godot/game/AboutPage;->linkCard(IIILjava/lang/String;)Landroid/view/View;
+
+    move-result-object v1
+
+    const/4 v3, 0x7
+
+    aput-object v1, v7, v3
+
+    sget v3, Lcom/godot/game/R$drawable;->ic_code_24:I
+
+    sget v4, Lcom/godot/game/R$string;->friend_link_ritsu_lib_title:I
+
+    sget v5, Lcom/godot/game/R$string;->friend_link_ritsu_lib_desc:I
+
+    const-string v6, "https://github.com/BAKAOLC/STS2-RitsuLib"
+
+    invoke-direct {p0, v3, v4, v5, v6}, Lcom/godot/game/AboutPage;->linkCard(IIILjava/lang/String;)Landroid/view/View;
+
+    move-result-object v1
+
+    const/16 v3, 0x8
+
+    aput-object v1, v7, v3
+
+    sget v3, Lcom/godot/game/R$drawable;->ic_settings_24:I
+
+    sget v4, Lcom/godot/game/R$string;->friend_link_sts2_launcher_mod_manager_title:I
+
+    sget v5, Lcom/godot/game/R$string;->friend_link_sts2_launcher_mod_manager_desc:I
+
+    const-string v6, "https://github.com/iunius612/StS2-Launcher_Mod_Manager"
+
+    invoke-direct {p0, v3, v4, v5, v6}, Lcom/godot/game/AboutPage;->linkCard(IIILjava/lang/String;)Landroid/view/View;
+
+    move-result-object v1
+
+    const/16 v3, 0x9
+
+    aput-object v1, v7, v3
+
+    sget v3, Lcom/godot/game/R$drawable;->ic_steam_24:I
+
+    sget v4, Lcom/godot/game/R$string;->friend_link_workshop_android_downloader_title:I
+
+    sget v5, Lcom/godot/game/R$string;->friend_link_workshop_android_downloader_desc:I
+
+    const-string v6, "https://github.com/Apricityx/WorkshopAndroidDownloader"
+
+    invoke-direct {p0, v3, v4, v5, v6}, Lcom/godot/game/AboutPage;->linkCard(IIILjava/lang/String;)Landroid/view/View;
+
+    move-result-object v1
+
+    const/16 v3, 0xa
+
+    aput-object v1, v7, v3
+
+    iget-object v1, p0, Lcom/godot/game/AboutPage;->context:Landroid/content/Context;
+
+    invoke-static {v1, v2, v7}, Lcom/godot/game/TabletAboutPageLayout;->populateWide(Landroid/content/Context;Landroid/widget/LinearLayout;[Landroid/view/View;)V
+
+    return-object v0
+
+    :cond_about_port
+    .line 45
+    invoke-direct {p0}, Lcom/godot/game/AboutPage;->authorCard()Landroid/view/View;
+
+    move-result-object v1
+
+    sget v3, Lcom/godot/game/R$drawable;->ic_desktop_windows_24:I
+
+    sget v4, Lcom/godot/game/R$string;->steam_link_title:I
+
+    sget v5, Lcom/godot/game/R$string;->steam_link_desc:I
+
+    const-string v6, "https://store.steampowered.com/app/2868840/Slay_the_Spire_2/"
+
+    invoke-direct {p0, v3, v4, v5, v6}, Lcom/godot/game/AboutPage;->linkCard(IIILjava/lang/String;)Landroid/view/View;
+
+    move-result-object v3
+
+    invoke-direct {p0, v2, v1, v3}, Lcom/godot/game/AboutPage;->addResponsiveCards(Landroid/widget/LinearLayout;Landroid/view/View;Landroid/view/View;)V
+
+    .line 46
+    sget v1, Lcom/godot/game/R$drawable;->ic_download_24:I
+
+    sget v3, Lcom/godot/game/R$string;->download_link_title:I
+
+    sget v4, Lcom/godot/game/R$string;->download_link_desc:I
+
+    const-string v5, "https://pan.quark.cn/s/9e8dcfd284cb"
+
+    invoke-direct {p0, v1, v3, v4, v5}, Lcom/godot/game/AboutPage;->linkCard(IIILjava/lang/String;)Landroid/view/View;
+
+    move-result-object v1
+
+    sget v3, Lcom/godot/game/R$drawable;->ic_error_outline_24:I
+
+    sget v4, Lcom/godot/game/R$string;->issue_feedback_title:I
+
+    sget v5, Lcom/godot/game/R$string;->issue_feedback_desc:I
+
+    const-string v6, "https://github.com/ModinMobileSTS/Sts2MobileLauncher/issues/new"
+
+    invoke-direct {p0, v3, v4, v5, v6}, Lcom/godot/game/AboutPage;->linkCard(IIILjava/lang/String;)Landroid/view/View;
+
+    move-result-object v3
+
+    invoke-direct {p0, v2, v1, v3}, Lcom/godot/game/AboutPage;->addResponsiveCards(Landroid/widget/LinearLayout;Landroid/view/View;Landroid/view/View;)V
+
+    .line 47
+    invoke-direct {p0}, Lcom/godot/game/AboutPage;->updateCheckCard()Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-static {v2, v1}, Lcom/godot/game/ExtraSettingsUi;->addCardSpacing(Landroid/widget/LinearLayout;Landroid/view/View;)V
+
+    .line 48
+    invoke-direct {p0}, Lcom/godot/game/AboutPage;->friendHeader()Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-static {v2, v1}, Lcom/godot/game/ExtraSettingsUi;->addCardSpacing(Landroid/widget/LinearLayout;Landroid/view/View;)V
+
+    .line 49
+    sget v1, Lcom/godot/game/R$drawable;->ic_extension_24:I
+
+    sget v3, Lcom/godot/game/R$string;->friend_link_amethyst_title:I
+
+    sget v4, Lcom/godot/game/R$string;->friend_link_amethyst_desc:I
+
+    const-string v5, "https://github.com/ModinMobileSTS/SlayTheAmethystModded"
+
+    invoke-direct {p0, v1, v3, v4, v5}, Lcom/godot/game/AboutPage;->linkCard(IIILjava/lang/String;)Landroid/view/View;
+
+    move-result-object v1
+
+    sget v3, Lcom/godot/game/R$drawable;->ic_restart_alt_24:I
+
+    sget v4, Lcom/godot/game/R$string;->friend_link_quick_restart_title:I
+
+    sget v5, Lcom/godot/game/R$string;->friend_link_quick_restart_desc:I
+
+    const-string v6, "https://github.com/freude916/sts2-quickRestart"
+
+    invoke-direct {p0, v3, v4, v5, v6}, Lcom/godot/game/AboutPage;->linkCard(IIILjava/lang/String;)Landroid/view/View;
+
+    move-result-object v3
+
+    invoke-direct {p0, v2, v1, v3}, Lcom/godot/game/AboutPage;->addResponsiveCards(Landroid/widget/LinearLayout;Landroid/view/View;Landroid/view/View;)V
+
+    .line 50
+    sget v1, Lcom/godot/game/R$drawable;->ic_code_24:I
+
+    sget v3, Lcom/godot/game/R$string;->friend_link_ritsu_lib_title:I
+
+    sget v4, Lcom/godot/game/R$string;->friend_link_ritsu_lib_desc:I
+
+    const-string v5, "https://github.com/BAKAOLC/STS2-RitsuLib"
+
+    invoke-direct {p0, v1, v3, v4, v5}, Lcom/godot/game/AboutPage;->linkCard(IIILjava/lang/String;)Landroid/view/View;
+
+    move-result-object v1
+
+    sget v3, Lcom/godot/game/R$drawable;->ic_settings_24:I
+
+    sget v4, Lcom/godot/game/R$string;->friend_link_sts2_launcher_mod_manager_title:I
+
+    sget v5, Lcom/godot/game/R$string;->friend_link_sts2_launcher_mod_manager_desc:I
+
+    const-string v6, "https://github.com/iunius612/StS2-Launcher_Mod_Manager"
+
+    invoke-direct {p0, v3, v4, v5, v6}, Lcom/godot/game/AboutPage;->linkCard(IIILjava/lang/String;)Landroid/view/View;
+
+    move-result-object v3
+
+    invoke-direct {p0, v2, v1, v3}, Lcom/godot/game/AboutPage;->addResponsiveCards(Landroid/widget/LinearLayout;Landroid/view/View;Landroid/view/View;)V
+
+    .line 51
+    sget v1, Lcom/godot/game/R$drawable;->ic_steam_24:I
+
+    sget v3, Lcom/godot/game/R$string;->friend_link_workshop_android_downloader_title:I
+
+    sget v4, Lcom/godot/game/R$string;->friend_link_workshop_android_downloader_desc:I
+
+    const-string v5, "https://github.com/Apricityx/WorkshopAndroidDownloader"
+
+    invoke-direct {p0, v1, v3, v4, v5}, Lcom/godot/game/AboutPage;->linkCard(IIILjava/lang/String;)Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-static {v2, v1}, Lcom/godot/game/ExtraSettingsUi;->addCardSpacing(Landroid/widget/LinearLayout;Landroid/view/View;)V"""
+
+    c = replace_once(c, old_body, new_body, 'AboutPage.build body')
+
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(c)
+    print("AboutPage.smali patched.")
+
+
+def patch_scrollable_bottom_sheet(classes11):
+    print("\n=== 9. Patching ScrollableBottomSheet.smali (Tablet Sheet Max Width) ===")
+    p = os.path.join(classes11, 'ScrollableBottomSheet.smali')
+    with open(p, 'r', encoding='utf-8') as f:
+        c = f.read()
+
+    c = replace_once(
+        c,
+        """    .line 58
+    :cond_0
+    return-void
+.end method""",
+        """    .line 58
+    :cond_0
+    invoke-static {p0}, Lcom/godot/game/TabletUiHelper;->constrainBottomSheetInLandscape(Lcom/google/android/material/bottomsheet/BottomSheetDialog;)V
+
+    return-void
+.end method""",
+        'ScrollableBottomSheet.setContent',
+    )
+
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(c)
+    print("ScrollableBottomSheet.smali patched.")
+
+
+def patch_steam_workshop(classes11):
+    print("\n=== 10. Patching SteamWorkshopActivity.smali & Adapter (v0.1.15 HD Base) ===")
+    ws_path = os.path.join(classes11, 'SteamWorkshopActivity.smali')
+    with open(ws_path, 'r', encoding='utf-8') as f:
+        ws_content = f.read()
+
+    ws_content = replace_once(
+        ws_content,
+        ".field private searchAdapter:Lcom/godot/game/SteamWorkshopActivity$WorkshopListAdapter;",
+        ".field public searchAdapter:Lcom/godot/game/SteamWorkshopActivity$WorkshopListAdapter;",
+        'SteamWorkshopActivity.searchAdapter',
+    )
+
+    old_padding = """    const/high16 v1, 0x41000000    # 8.0f
+
+    invoke-static {p0, v1}, Lcom/godot/game/ExtraSettingsUi;->dp(Landroid/content/Context;F)I
+
+    move-result v2
+
+    invoke-static {p0, v1}, Lcom/godot/game/ExtraSettingsUi;->dp(Landroid/content/Context;F)I
+
+    move-result v3
+
+    invoke-static {p0, v1}, Lcom/godot/game/ExtraSettingsUi;->dp(Landroid/content/Context;F)I
+
+    move-result v4
+
+    invoke-static {p0, v1}, Lcom/godot/game/ExtraSettingsUi;->dp(Landroid/content/Context;F)I
+
+    move-result v5
+
+    invoke-virtual {v0, v2, v3, v4, v5}, Landroid/widget/FrameLayout;->setPadding(IIII)V"""
+
+    new_padding = """    invoke-static {p0}, Lcom/godot/game/ExtraSettingsUi;->isWideLayout(Landroid/content/Context;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_sw_bar_port
+
+    const/high16 v1, 0x41400000    # 12.0f
+
+    invoke-static {p0, v1}, Lcom/godot/game/ExtraSettingsUi;->dp(Landroid/content/Context;F)I
+
+    move-result v2
+
+    const/high16 v1, 0x41000000    # 8.0f
+
+    invoke-static {p0, v1}, Lcom/godot/game/ExtraSettingsUi;->dp(Landroid/content/Context;F)I
+
+    move-result v3
+
+    const/high16 v1, 0x41900000    # 18.0f
+
+    invoke-static {p0, v1}, Lcom/godot/game/ExtraSettingsUi;->dp(Landroid/content/Context;F)I
+
+    move-result v4
+
+    const/high16 v1, 0x41000000    # 8.0f
+
+    invoke-static {p0, v1}, Lcom/godot/game/ExtraSettingsUi;->dp(Landroid/content/Context;F)I
+
+    move-result v5
+
+    goto :goto_sw_bar_pad
+
+    :cond_sw_bar_port
+    const/high16 v1, 0x41000000    # 8.0f
+
+    invoke-static {p0, v1}, Lcom/godot/game/ExtraSettingsUi;->dp(Landroid/content/Context;F)I
+
+    move-result v2
+
+    invoke-static {p0, v1}, Lcom/godot/game/ExtraSettingsUi;->dp(Landroid/content/Context;F)I
+
+    move-result v3
+
+    invoke-static {p0, v1}, Lcom/godot/game/ExtraSettingsUi;->dp(Landroid/content/Context;F)I
+
+    move-result v4
+
+    invoke-static {p0, v1}, Lcom/godot/game/ExtraSettingsUi;->dp(Landroid/content/Context;F)I
+
+    move-result v5
+
+    :goto_sw_bar_pad
+    invoke-virtual {v0, v2, v3, v4, v5}, Landroid/widget/FrameLayout;->setPadding(IIII)V"""
+
+    ws_content = replace_once(ws_content, old_padding, new_padding, 'SteamWorkshopActivity padding')
+
+    ws_layout_pattern = re.compile(
+        r'\.line \d+\s+'
+        r'iget-object v2, p0, Lcom/godot/game/SteamWorkshopActivity;->searchList:Landroidx/recyclerview/widget/RecyclerView;\s+'
+        r'new-instance v5, Landroidx/recyclerview/widget/LinearLayoutManager;\s+'
+        r'invoke-direct \{v5, p0\}, Landroidx/recyclerview/widget/LinearLayoutManager;-><init>\(Landroid/content/Context;\)V\s+'
+        r'invoke-virtual \{v2, v5\}, Landroidx/recyclerview/widget/RecyclerView;->setLayoutManager\(Landroidx/recyclerview/widget/RecyclerView\$LayoutManager;\)V'
+    )
+    assert ws_layout_pattern.search(ws_content), "ws_layout_pattern not matched"
+    new_ws_layout = """    invoke-static {p0}, Lcom/godot/game/ExtraSettingsUi;->isWideLayout(Landroid/content/Context;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_sw_lm
+
+    new-instance v5, Landroidx/recyclerview/widget/GridLayoutManager;
+
+    const/4 v2, 0x2
+
+    invoke-direct {v5, p0, v2}, Landroidx/recyclerview/widget/GridLayoutManager;-><init>(Landroid/content/Context;I)V
+
+    new-instance v6, Lcom/godot/game/SteamWorkshopActivity$WorkshopSpanSizeLookup;
+
+    invoke-direct {v6, p0, v2}, Lcom/godot/game/SteamWorkshopActivity$WorkshopSpanSizeLookup;-><init>(Lcom/godot/game/SteamWorkshopActivity;I)V
+
+    invoke-virtual {v5, v6}, Landroidx/recyclerview/widget/GridLayoutManager;->setSpanSizeLookup(Landroidx/recyclerview/widget/GridLayoutManager$SpanSizeLookup;)V
+
+    goto :goto_sw_lm
+
+    :cond_sw_lm
+    new-instance v5, Landroidx/recyclerview/widget/LinearLayoutManager;
+
+    invoke-direct {v5, p0}, Landroidx/recyclerview/widget/LinearLayoutManager;-><init>(Landroid/content/Context;)V
+
+    :goto_sw_lm
+    iget-object v2, p0, Lcom/godot/game/SteamWorkshopActivity;->searchList:Landroidx/recyclerview/widget/RecyclerView;
+
+    invoke-virtual {v2, v5}, Landroidx/recyclerview/widget/RecyclerView;->setLayoutManager(Landroidx/recyclerview/widget/RecyclerView$LayoutManager;)V"""
+    ws_content = ws_layout_pattern.sub(new_ws_layout, ws_content, count=1)
+
+    old_decor_anchor = """    iget-object v6, p0, Lcom/godot/game/SteamWorkshopActivity;->searchList:Landroidx/recyclerview/widget/RecyclerView;
+
+    invoke-static {v6, v3, v4, v4, v4}, Lcom/godot/game/SystemBarInsetsHelper;->applySystemBarPadding(Landroid/view/View;ZZZZ)V"""
+    new_decor = """    iget-object v6, p0, Lcom/godot/game/SteamWorkshopActivity;->searchList:Landroidx/recyclerview/widget/RecyclerView;
+
+    invoke-static {v6, v3, v4, v4, v4}, Lcom/godot/game/SystemBarInsetsHelper;->applySystemBarPadding(Landroid/view/View;ZZZZ)V
+
+    invoke-static {p0}, Lcom/godot/game/ExtraSettingsUi;->isWideLayout(Landroid/content/Context;)Z
+
+    move-result v7
+
+    if-eqz v7, :cond_skip_ws_decor
+
+    const/high16 v7, 0x41600000    # 14.0f
+
+    invoke-static {p0, v7}, Lcom/godot/game/ExtraSettingsUi;->dp(Landroid/content/Context;F)I
+
+    move-result v7
+
+    new-instance v8, Lcom/godot/game/GridSpacingItemDecoration;
+
+    invoke-direct {v8, v7}, Lcom/godot/game/GridSpacingItemDecoration;-><init>(I)V
+
+    invoke-virtual {v6, v8}, Landroidx/recyclerview/widget/RecyclerView;->addItemDecoration(Landroidx/recyclerview/widget/RecyclerView$ItemDecoration;)V
+
+    :cond_skip_ws_decor"""
+    ws_content = replace_once(ws_content, old_decor_anchor, new_decor, 'SteamWorkshopActivity decor')
+
+    bls_start = ws_content.find('.method private buildListScreen()Landroid/view/View;')
+    assert bls_start != -1
+    bls_end = ws_content.find('.end method', bls_start)
+    bls_body = ws_content[bls_start:bls_end]
+    assert '.locals 9' in bls_body
+    bls_body = bls_body.replace('.locals 9', '.locals 10', 1)
+    ws_content = ws_content[:bls_start] + bls_body + ws_content[bls_end:]
+
+    ws_content = replace_once(
+        ws_content,
+        ".field private catalog:Lcom/godot/game/SteamWorkshopCatalog;",
+        ".field public catalog:Lcom/godot/game/SteamWorkshopCatalog;",
+        'SteamWorkshopActivity.catalog',
+    )
+    ws_content = replace_once(
+        ws_content,
+        ".field private volatile destroyed:Z",
+        ".field public volatile destroyed:Z",
+        'SteamWorkshopActivity.destroyed',
+    )
+    ws_content = replace_once(
+        ws_content,
+        ".field private volatile detailGeneration:I",
+        ".field public volatile detailGeneration:I",
+        'SteamWorkshopActivity.detailGeneration',
+    )
+    ws_content = replace_once(
+        ws_content,
+        ".field private imageLoader:Lcom/godot/game/SteamWorkshopActivity$WorkshopImageLoader;",
+        ".field public imageLoader:Lcom/godot/game/SteamWorkshopActivity$WorkshopImageLoader;",
+        'SteamWorkshopActivity.imageLoader',
+    )
+    ws_content = replace_once(
+        ws_content,
+        ".field private screenHost:Landroid/widget/FrameLayout;",
+        ".field public screenHost:Landroid/widget/FrameLayout;",
+        'SteamWorkshopActivity.screenHost',
+    )
+    ws_content = replace_once(
+        ws_content,
+        ".field private currentQuery:Ljava/lang/String;",
+        ".field public currentQuery:Ljava/lang/String;",
+        'SteamWorkshopActivity.currentQuery',
+    )
+    ws_content = replace_once(
+        ws_content,
+        ".field private showingSubscriptions:Z",
+        ".field public showingSubscriptions:Z",
+        'SteamWorkshopActivity.showingSubscriptions',
+    )
+    ws_content = replace_once(
+        ws_content,
+        ".field private pendingDetail:Lcom/godot/game/SteamWorkshopCatalog$Item;",
+        ".field public pendingDetail:Lcom/godot/game/SteamWorkshopCatalog$Item;",
+        'SteamWorkshopActivity.pendingDetail',
+    )
+    ws_content = replace_once(
+        ws_content,
+        ".field private lastDetailResult:Lcom/godot/game/SteamWorkshopCatalog$Detail;",
+        ".field public lastDetailResult:Lcom/godot/game/SteamWorkshopCatalog$Detail;",
+        'SteamWorkshopActivity.lastDetailResult',
+    )
+
+    # P0-1: Attach tag chip bar & Collection Import entry under List AppBar
+    old_ws_tag_hook = """    .line 502
+    sget v1, Lcom/godot/game/R$string;->workshop_title:I
+
+    new-instance v2, Lcom/godot/game/SteamWorkshopActivity$$ExternalSyntheticLambda78;
+
+    invoke-direct {v2, p0}, Lcom/godot/game/SteamWorkshopActivity$$ExternalSyntheticLambda78;-><init>(Lcom/godot/game/SteamWorkshopActivity;)V
+
+    const/4 v3, 0x0
+
+    const/4 v4, 0x1
+
+    invoke-direct {p0, v3, v1, v2, v4}, Lcom/godot/game/SteamWorkshopActivity;->buildAppBar(ZILjava/lang/Runnable;Z)Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V"""
+    new_ws_tag_hook = """    .line 502
+    sget v1, Lcom/godot/game/R$string;->workshop_title:I
+
+    new-instance v2, Lcom/godot/game/SteamWorkshopActivity$$ExternalSyntheticLambda78;
+
+    invoke-direct {v2, p0}, Lcom/godot/game/SteamWorkshopActivity$$ExternalSyntheticLambda78;-><init>(Lcom/godot/game/SteamWorkshopActivity;)V
+
+    const/4 v3, 0x0
+
+    const/4 v4, 0x1
+
+    invoke-direct {p0, v3, v1, v2, v4}, Lcom/godot/game/SteamWorkshopActivity;->buildAppBar(ZILjava/lang/Runnable;Z)Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
+    invoke-static {p0, v0}, Lcom/godot/game/TabletWorkshopCollectionHelper;->attachBrowseTagBar(Lcom/godot/game/SteamWorkshopActivity;Landroid/widget/LinearLayout;)V"""
+    ws_content = replace_once(ws_content, old_ws_tag_hook, new_ws_tag_hook, 'SteamWorkshopActivity attachBrowseTagBar')
+
+    # O-4: Search dialog history chips + record submitted query
+    old_ws_search_dlg = """    .line 896
+    invoke-static {p0, v0}, Lcom/godot/game/ExtraSettingsUi;->scrollableDialog(Landroid/content/Context;Landroid/view/View;)Lcom/google/android/material/dialog/MaterialAlertDialogBuilder;"""
+    new_ws_search_dlg = """    .line 896
+    iget-object v1, p0, Lcom/godot/game/SteamWorkshopActivity;->searchInput:Lcom/google/android/material/textfield/TextInputEditText;
+
+    invoke-static {p0, v0, v1}, Lcom/godot/game/TabletWorkshopCollectionHelper;->wrapSearchDialogContent(Landroid/content/Context;Landroid/view/View;Landroid/widget/EditText;)Landroid/view/View;
+
+    move-result-object v0
+
+    invoke-static {p0, v0}, Lcom/godot/game/ExtraSettingsUi;->scrollableDialog(Landroid/content/Context;Landroid/view/View;)Lcom/google/android/material/dialog/MaterialAlertDialogBuilder;"""
+    ws_content = replace_once(ws_content, old_ws_search_dlg, new_ws_search_dlg, 'SteamWorkshopActivity search history UI')
+
+    old_ws_search_submit = """    :cond_0
+    const/4 v2, 0x0
+
+    invoke-direct {p0, v0, v2}, Lcom/godot/game/SteamWorkshopActivity;->loadWorkshopList(Ljava/lang/String;Z)V"""
+    new_ws_search_submit = """    :cond_0
+    invoke-static {p0, v0}, Lcom/godot/game/TabletWorkshopCollectionHelper;->recordSearchHistory(Landroid/content/Context;Ljava/lang/String;)V
+
+    const/4 v2, 0x0
+
+    invoke-direct {p0, v0, v2}, Lcom/godot/game/SteamWorkshopActivity;->loadWorkshopList(Ljava/lang/String;Z)V"""
+    ws_content = replace_once(ws_content, old_ws_search_submit, new_ws_search_submit, 'SteamWorkshopActivity search history record')
+
+    # O-1: Rotation state preservation (onCreate restore + onSaveInstanceState)
+    old_ws_oncreate_load = """    .line 200
+    const-string v1, ""
+
+    invoke-direct {p0, v1, v0}, Lcom/godot/game/SteamWorkshopActivity;->requestFirstPage(Ljava/lang/String;Z)V
+
+    .line 201
+    return-void
+.end method"""
+    new_ws_oncreate_load = """    .line 200
+    invoke-static {p0, p1}, Lcom/godot/game/TabletWorkshopCollectionHelper;->restoreOrLoadInitial(Lcom/godot/game/SteamWorkshopActivity;Landroid/os/Bundle;)V
+
+    .line 201
+    return-void
+.end method
+
+.method protected onSaveInstanceState(Landroid/os/Bundle;)V
+    .locals 0
+    .param p1, "outState"    # Landroid/os/Bundle;
+
+    invoke-super {p0, p1}, Landroidx/appcompat/app/AppCompatActivity;->onSaveInstanceState(Landroid/os/Bundle;)V
+
+    invoke-static {p1, p0}, Lcom/godot/game/TabletWorkshopCollectionHelper;->saveActivityState(Landroid/os/Bundle;Lcom/godot/game/SteamWorkshopActivity;)V
+
+    return-void
+.end method"""
+    ws_content = replace_once(ws_content, old_ws_oncreate_load, new_ws_oncreate_load, 'SteamWorkshopActivity rotation state save/restore')
+
+    old_detail_desc = """    :goto_0
+    invoke-direct {p0, v7, v8}, Lcom/godot/game/SteamWorkshopActivity;->buildInfoCard(ILjava/lang/String;)Landroid/view/View;"""
+    new_detail_desc = """    :goto_0
+    invoke-static {v8}, Lcom/godot/game/TabletUiHelper;->formatWorkshopDetailDescription(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v8
+
+    invoke-direct {p0, v7, v8}, Lcom/godot/game/SteamWorkshopActivity;->buildInfoCard(ILjava/lang/String;)Landroid/view/View;"""
+    ws_content = replace_once(ws_content, old_detail_desc, new_detail_desc, 'SteamWorkshopActivity detail description format')
+
+    old_detail_end = """    invoke-direct {p0, v0}, Lcom/godot/game/SteamWorkshopActivity;->buildDetailInfoGrid(Lcom/godot/game/SteamWorkshopCatalog$Item;)Landroid/view/View;
+
+    move-result-object v7
+
+    invoke-static {v6, v7}, Lcom/godot/game/ExtraSettingsUi;->addCardSpacing(Landroid/widget/LinearLayout;Landroid/view/View;)V
+
+    .line 1586
+    return-void
+.end method"""
+    new_detail_end = """    invoke-direct {p0, v0}, Lcom/godot/game/SteamWorkshopActivity;->buildDetailInfoGrid(Lcom/godot/game/SteamWorkshopCatalog$Item;)Landroid/view/View;
+
+    move-result-object v7
+
+    invoke-static {v6, v7}, Lcom/godot/game/ExtraSettingsUi;->addCardSpacing(Landroid/widget/LinearLayout;Landroid/view/View;)V
+
+    iget-object v6, p0, Lcom/godot/game/SteamWorkshopActivity;->detailContainer:Landroid/widget/LinearLayout;
+
+    invoke-static {p0, v6, v0}, Lcom/godot/game/TabletWorkshopDetailLayout;->applyDetailLayout(Lcom/godot/game/SteamWorkshopActivity;Landroid/widget/LinearLayout;Lcom/godot/game/SteamWorkshopCatalog$Item;)V
+
+    .line 1586
+    return-void
+.end method
+
+.method public tabletOpenWorkshopUrl(Ljava/lang/String;)V
+    .locals 0
+    .param p1, "url"    # Ljava/lang/String;
+
+    invoke-direct {p0, p1}, Lcom/godot/game/SteamWorkshopActivity;->openUrl(Ljava/lang/String;)V
+
+    return-void
+.end method
+
+.method public tabletRunBg(Ljava/lang/String;Ljava/lang/Runnable;)V
+    .locals 0
+    .param p1, "name"    # Ljava/lang/String;
+    .param p2, "task"    # Ljava/lang/Runnable;
+
+    invoke-direct {p0, p1, p2}, Lcom/godot/game/SteamWorkshopActivity;->startWorkshopBackgroundThread(Ljava/lang/String;Ljava/lang/Runnable;)V
+
+    return-void
+.end method
+
+.method public tabletOpenItemById(Ljava/lang/String;)V
+    .locals 0
+    .param p1, "fileId"    # Ljava/lang/String;
+
+    invoke-direct {p0, p1}, Lcom/godot/game/SteamWorkshopActivity;->openWorkshopItemById(Ljava/lang/String;)V
+
+    return-void
+.end method
+
+.method public tabletEnqueueDownloadById(Ljava/lang/String;)V
+    .locals 2
+    .param p1, "fileId"    # Ljava/lang/String;
+
+    invoke-direct {p0, p1}, Lcom/godot/game/SteamWorkshopActivity;->workshopItemShell(Ljava/lang/String;)Lcom/godot/game/SteamWorkshopCatalog$Item;
+
+    move-result-object v0
+
+    const/4 v1, 0x0
+
+    invoke-direct {p0, v0, v1}, Lcom/godot/game/SteamWorkshopActivity;->downloadAndImport(Lcom/godot/game/SteamWorkshopCatalog$Item;Z)V
+
+    return-void
+.end method
+
+.method public tabletRequestFirstPage(Ljava/lang/String;Z)V
+    .locals 1
+    .param p1, "query"    # Ljava/lang/String;
+    .param p2, "subscriptions"    # Z
+
+    const/4 v0, 0x0
+
+    iput-boolean v0, p0, Lcom/godot/game/SteamWorkshopActivity;->loadingFirstPage:Z
+
+    invoke-direct {p0, p1, p2}, Lcom/godot/game/SteamWorkshopActivity;->requestFirstPage(Ljava/lang/String;Z)V
+
+    return-void
+.end method
+
+.method public tabletShowToast(Ljava/lang/String;)V
+    .locals 1
+    .param p1, "message"    # Ljava/lang/String;
+
+    const/4 v0, 0x0
+
+    invoke-static {p0, p1, v0}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
+
+    return-void
+.end method"""
+    ws_content = replace_once(ws_content, old_detail_end, new_detail_end, 'SteamWorkshopActivity detail layout and comments')
+
+    old_show_loading = """    .line 1531
+    iget-object v1, p0, Lcom/godot/game/SteamWorkshopActivity;->detailContainer:Landroid/widget/LinearLayout;
+
+    invoke-virtual {v1}, Landroid/widget/LinearLayout;->removeAllViews()V"""
+    new_show_loading = """    .line 1531
+    iget-object v1, p0, Lcom/godot/game/SteamWorkshopActivity;->detailContainer:Landroid/widget/LinearLayout;
+
+    invoke-static {v1}, Lcom/godot/game/TabletWorkshopDetailLayout;->resetDetailHost(Landroid/widget/LinearLayout;)V
+
+    invoke-virtual {v1}, Landroid/widget/LinearLayout;->removeAllViews()V"""
+    ws_content = replace_once(ws_content, old_show_loading, new_show_loading, 'SteamWorkshopActivity showItemDetails resetDetailHost')
+
+    old_finish_err = """    :cond_2
+    invoke-direct {p0, p4}, Lcom/godot/game/SteamWorkshopActivity;->showError(Ljava/lang/Exception;)V"""
+    new_finish_err = """    :cond_2
+    iget-object v0, p0, Lcom/godot/game/SteamWorkshopActivity;->detailContainer:Landroid/widget/LinearLayout;
+
+    invoke-static {v0}, Lcom/godot/game/TabletWorkshopDetailLayout;->resetDetailHost(Landroid/widget/LinearLayout;)V
+
+    invoke-direct {p0, p4}, Lcom/godot/game/SteamWorkshopActivity;->showError(Ljava/lang/Exception;)V"""
+    ws_content = replace_once(ws_content, old_finish_err, new_finish_err, 'SteamWorkshopActivity finishDetailLoad error resetDetailHost')
+
+    # O-2: Pass full screenshot URLs & index to WorkshopImageViewerActivity for swipe gallery
+    old_ws_img = """    :cond_1
+    invoke-static {p0, v0}, Lcom/godot/game/WorkshopImageViewerActivity;->createIntent(Landroid/content/Context;Ljava/lang/String;)Landroid/content/Intent;
+
+    move-result-object v1
+
+    invoke-virtual {p0, v1}, Lcom/godot/game/SteamWorkshopActivity;->startActivity(Landroid/content/Intent;)V"""
+    new_ws_img = """    :cond_1
+    invoke-static {p0, v0}, Lcom/godot/game/WorkshopImageViewerActivity;->createIntent(Landroid/content/Context;Ljava/lang/String;)Landroid/content/Intent;
+
+    move-result-object v1
+
+    iget-object v0, p0, Lcom/godot/game/SteamWorkshopActivity;->lastDetailResult:Lcom/godot/game/SteamWorkshopCatalog$Detail;
+
+    invoke-static {v1, v0, p1}, Lcom/godot/game/TabletImageGalleryHelper;->attachGalleryExtras(Landroid/content/Intent;Lcom/godot/game/SteamWorkshopCatalog$Detail;Ljava/lang/String;)V
+
+    invoke-virtual {p0, v1}, Lcom/godot/game/SteamWorkshopActivity;->startActivity(Landroid/content/Intent;)V"""
+    ws_content = replace_once(ws_content, old_ws_img, new_ws_img, 'SteamWorkshopActivity showImageViewer gallery extras')
+
+    with open(ws_path, 'w', encoding='utf-8') as f:
+        f.write(ws_content)
+
+    # Fix SteamWorkshopCatalog nested-div description truncation (only showing heading/title)
+    cat_path = os.path.join(classes11, 'SteamWorkshopCatalog.smali')
+    with open(cat_path, 'r', encoding='utf-8') as f:
+        cat_content = f.read()
+
+    old_browse_client_end = """    invoke-direct {p0, p1}, Lcom/godot/game/SteamWorkshopCatalog;->createWorkshopBrowseClient(Lcom/godot/game/WorkshopHttpRouteMode;)Lokhttp3/OkHttpClient;
+
+    move-result-object p0
+
+    return-object p0
+.end method"""
+    new_browse_client_end = """    invoke-direct {p0, p1}, Lcom/godot/game/SteamWorkshopCatalog;->createWorkshopBrowseClient(Lcom/godot/game/WorkshopHttpRouteMode;)Lokhttp3/OkHttpClient;
+
+    move-result-object p0
+
+    return-object p0
+.end method
+
+.method public final tabletHttpClient()Lokhttp3/OkHttpClient;
+    .locals 1
+
+    sget-object v0, Lcom/godot/game/WorkshopHttpRouteMode;->DEFAULT:Lcom/godot/game/WorkshopHttpRouteMode;
+
+    invoke-direct {p0, v0}, Lcom/godot/game/SteamWorkshopCatalog;->createWorkshopBrowseClient(Lcom/godot/game/WorkshopHttpRouteMode;)Lokhttp3/OkHttpClient;
+
+    move-result-object v0
+
+    return-object v0
+.end method"""
+    cat_content = replace_once(cat_content, old_browse_client_end, new_browse_client_end, 'SteamWorkshopCatalog.tabletHttpClient')
+
+    old_comm_cache = """    .line 689
+    .local v5, "payload":Ljava/lang/String;
+    :cond_1
+    new-instance v6, Lcom/godot/game/SteamWorkshopCatalog$CommunityDetail;"""
+    new_comm_cache = """    .line 689
+    .local v5, "payload":Ljava/lang/String;
+    :cond_1
+    invoke-virtual {p1}, Lcom/godot/game/SteamWorkshopCatalog$Item;->getPublishedFileId()Ljava/lang/String;
+
+    move-result-object v7
+
+    invoke-static {v7, v5}, Lcom/godot/game/WorkshopCommentModels;->cacheFromCommunityHtml(Ljava/lang/String;Ljava/lang/String;)V
+
+    new-instance v6, Lcom/godot/game/SteamWorkshopCatalog$CommunityDetail;"""
+    cat_content = replace_once(cat_content, old_comm_cache, new_comm_cache, 'SteamWorkshopCatalog.loadCommunityDetail cacheComments')
+
+    ext_start = cat_content.find('.method private final extractDescription(Ljava/lang/String;)Ljava/lang/String;')
+    assert ext_start != -1, "extractDescription not found in SteamWorkshopCatalog.smali"
+    ext_end = cat_content.find('.end method', ext_start)
+    assert ext_end != -1
+    ext_end += len('.end method')
+    new_extract_desc = """.method private final extractDescription(Ljava/lang/String;)Ljava/lang/String;
+    .locals 1
+    .param p1, "payload"    # Ljava/lang/String;
+
+    invoke-static {p1}, Lcom/godot/game/TabletUiHelper;->extractWorkshopDescription(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    return-object v0
+.end method"""
+    cat_content = cat_content[:ext_start] + new_extract_desc + cat_content[ext_end:]
+
+    old_detail_keys = """    const-string v4, "description"
+
+    const-string v5, "file_description"
+
+    const-string v7, "short_description"
+
+    filled-new-array {v7, v4, v5}, [Ljava/lang/String;"""
+    new_detail_keys = """    const-string v4, "description"
+
+    const-string v5, "file_description"
+
+    const-string v7, "short_description"
+
+    filled-new-array {v5, v4, v7}, [Ljava/lang/String;"""
+    cat_content = replace_once(cat_content, old_detail_keys, new_detail_keys, 'SteamWorkshopCatalog.parseDetail full description priority')
+
+    # P0-1: Apply requiredtags[] filter in searchPublic & route logged-in users through searchPublic when tag active
+    old_search_url_build = """    .line 413
+    invoke-virtual {v0}, Lokhttp3/HttpUrl$Builder;->build()Lokhttp3/HttpUrl;"""
+    new_search_url_build = """    invoke-static {v0}, Lcom/godot/game/TabletWorkshopCollectionHelper;->applySelectedTagQuery(Lokhttp3/HttpUrl$Builder;)V
+
+    .line 413
+    invoke-virtual {v0}, Lokhttp3/HttpUrl$Builder;->build()Lokhttp3/HttpUrl;"""
+    cat_content = replace_once(cat_content, old_search_url_build, new_search_url_build, 'SteamWorkshopCatalog.searchPublic tag filter')
+
+    old_auth_fallback_branch = """    .line 275
+    .local v5, "steamId":Ljava/lang/Long;
+    if-eqz v4, :cond_4"""
+    new_auth_fallback_branch = """    .line 275
+    .local v5, "steamId":Ljava/lang/Long;
+    invoke-static {}, Lcom/godot/game/TabletWorkshopCollectionHelper;->getSelectedTag()Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v3}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v3
+
+    if-eqz v3, :cond_4
+
+    if-eqz v4, :cond_4"""
+    cat_content = replace_once(cat_content, old_auth_fallback_branch, new_auth_fallback_branch, 'SteamWorkshopCatalog.searchWithAuthenticatedFallback tag route')
+
+    with open(cat_path, 'w', encoding='utf-8') as f:
+        f.write(cat_content)
+
+    # Clean BBCode tags (e.g., [h1]...[/h1]) from Workshop list card summary text
+    holder_path = os.path.join(classes11, 'SteamWorkshopActivity$WorkshopItemHolder.smali')
+    with open(holder_path, 'r', encoding='utf-8') as f:
+        holder_content = f.read()
+    old_holder_desc = """    invoke-virtual {p1}, Lcom/godot/game/SteamWorkshopCatalog$Item;->getDescription()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v1}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+
+    move-result v1
+
+    if-eqz v1, :cond_0
+
+    iget-object v1, p0, Lcom/godot/game/SteamWorkshopActivity$WorkshopItemHolder;->this$0:Lcom/godot/game/SteamWorkshopActivity;
+
+    sget v2, Lcom/godot/game/R$string;->workshop_no_description:I
+
+    invoke-virtual {v1, v2}, Lcom/godot/game/SteamWorkshopActivity;->getString(I)Ljava/lang/String;
+
+    move-result-object v1
+
+    goto :goto_0
+
+    :cond_0
+    invoke-virtual {p1}, Lcom/godot/game/SteamWorkshopCatalog$Item;->getDescription()Ljava/lang/String;
+
+    move-result-object v1
+
+    :goto_0
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V"""
+    new_holder_desc = """    invoke-virtual {p1}, Lcom/godot/game/SteamWorkshopCatalog$Item;->getDescription()Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v1}, Lcom/godot/game/TabletUiHelper;->cleanWorkshopSummaryText(Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-static {v1}, Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z
+
+    move-result v2
+
+    if-eqz v2, :goto_0
+
+    iget-object v1, p0, Lcom/godot/game/SteamWorkshopActivity$WorkshopItemHolder;->this$0:Lcom/godot/game/SteamWorkshopActivity;
+
+    sget v2, Lcom/godot/game/R$string;->workshop_no_description:I
+
+    invoke-virtual {v1, v2}, Lcom/godot/game/SteamWorkshopActivity;->getString(I)Ljava/lang/String;
+
+    move-result-object v1
+
+    :goto_0
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V"""
+    holder_content = replace_once(holder_content, old_holder_desc, new_holder_desc, 'WorkshopItemHolder clean BBCode summary')
+    with open(holder_path, 'w', encoding='utf-8') as f:
+        f.write(holder_content)
+
+    ws_adapter_path = os.path.join(classes11, "SteamWorkshopActivity$WorkshopListAdapter.smali")
+    with open(ws_adapter_path, "r", encoding="utf-8") as f:
+        ad_content = f.read()
+    old_margin = """    iget-object v2, p0, Lcom/godot/game/SteamWorkshopActivity$WorkshopListAdapter;->this$0:Lcom/godot/game/SteamWorkshopActivity;
+
+    const/high16 v3, 0x41400000    # 12.0f
+
+    invoke-static {v2, v3}, Lcom/godot/game/ExtraSettingsUi;->dp(Landroid/content/Context;F)I
+
+    move-result v2
+
+    iput v2, v1, Landroidx/recyclerview/widget/RecyclerView$LayoutParams;->bottomMargin:I"""
+    new_margin = """    iget-object v2, p0, Lcom/godot/game/SteamWorkshopActivity$WorkshopListAdapter;->this$0:Lcom/godot/game/SteamWorkshopActivity;
+
+    invoke-static {v2}, Lcom/godot/game/ExtraSettingsUi;->isWideLayout(Landroid/content/Context;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_ws_item_port
+
+    const/4 v2, 0x0
+
+    goto :goto_ws_item_margin
+
+    :cond_ws_item_port
+    iget-object v2, p0, Lcom/godot/game/SteamWorkshopActivity$WorkshopListAdapter;->this$0:Lcom/godot/game/SteamWorkshopActivity;
+
+    const/high16 v3, 0x41400000    # 12.0f
+
+    invoke-static {v2, v3}, Lcom/godot/game/ExtraSettingsUi;->dp(Landroid/content/Context;F)I
+
+    move-result v2
+
+    :goto_ws_item_margin
+    iput v2, v1, Landroidx/recyclerview/widget/RecyclerView$LayoutParams;->bottomMargin:I"""
+    ad_content = replace_once(ad_content, old_margin, new_margin, 'WorkshopListAdapter bottomMargin')
+    with open(ws_adapter_path, "w", encoding="utf-8") as f:
+        f.write(ad_content)
+    print("SteamWorkshopActivity patched.")
+
+
+def patch_package_and_strings(new_pkg, app_name_zh, app_name_en, app_name_hant):
+    print(f"\n=== 11. Updating Package ({new_pkg}) & App Name ({app_name_zh}) ===")
+    pkg_files = [
+        'AndroidManifest.xml',
+        'res/xml/game_shortcuts.xml',
+        'res/xml/settings_shortcuts.xml',
+        'smali_classes11/com/godot/game/BuildConfig.smali',
+        'smali_classes11/com/godot/game/FileBrowserSupport.smali',
+        'smali_classes11/com/godot/game/LogFileViewerActivity.smali',
+        'smali_classes11/com/godot/game/LogViewerActivity.smali',
+        'smali_classes11/com/godot/game/Sts2Application$Sts2CrashDataCollector.smali',
+        'smali_classes11/com/godot/game/WorkshopImageViewerActivity.smali',
+    ]
+    for pf in pkg_files:
+        p = os.path.join(TARGET_BASE, pf)
+        with open(p, 'r', encoding='utf-8') as f:
+            c = f.read()
+        c = c.replace('com.megacrit.sts2re', new_pkg).replace('com.megacrit.sts2pad', new_pkg)
+        assert new_pkg in c, f"{new_pkg} missing after replace in {pf}"
+        with open(p, 'w', encoding='utf-8') as f:
+            f.write(c)
+
+    res_dir = os.path.join(TARGET_BASE, 'res')
+    count = 0
+    for root, _, files in os.walk(res_dir):
+        if 'strings.xml' in files:
+            fp = os.path.join(root, 'strings.xml')
+            with open(fp, 'r', encoding='utf-8') as f:
+                c = f.read()
+            orig = c
+            is_hant = 'Hant' in root
+            is_en = os.path.basename(root) == 'values'
+            title = app_name_hant if is_hant else (app_name_en if is_en else app_name_zh)
+            c = re.sub(r'<string name="godot_project_name_string">.*?</string>', f'<string name="godot_project_name_string">{title}</string>', c)
+            c = c.replace('<string name="welcome_title">欢迎来到 StS2 手机版</string>', f'<string name="welcome_title">欢迎来到 {title}</string>')
+            c = c.replace('<string name="welcome_title">Welcome to StS2 Mobile</string>', f'<string name="welcome_title">Welcome to {title}</string>')
+            c = c.replace('<string name="welcome_title">歡迎使用 StS2 手機版</string>', f'<string name="welcome_title">歡迎使用 {title}</string>')
+            if c != orig:
+                with open(fp, 'w', encoding='utf-8') as f:
+                    f.write(c)
+                count += 1
+    assert count >= 1, f"Expected updated strings.xml files, got {count}"
+
+
+def patch_version_and_repo(classes11, version_name, version_code, repo_slug='yiuchunhyin-ai/Sts2MobileLauncher-Tablet-HD'):
+    print(f"\n=== 11b. Setting Version ({version_name} / code={version_code}) & Update Repo ({repo_slug}) ===")
+    yml_path = os.path.join(TARGET_BASE, 'apktool.yml')
+    with open(yml_path, 'r', encoding='utf-8') as f:
+        yml = f.read()
+    yml = re.sub(r'(versionCode:\s*)\d+', rf'\g<1>{version_code}', yml)
+    yml = re.sub(r'(versionName:\s*).*', rf'\g<1>{version_name}', yml)
+    with open(yml_path, 'w', encoding='utf-8') as f:
+        f.write(yml)
+
+    bc_path = os.path.join(classes11, 'BuildConfig.smali')
+    with open(bc_path, 'r', encoding='utf-8') as f:
+        bc = f.read()
+    bc = re.sub(r'(\.field public static final VERSION_CODE:I = )0x[0-9a-fA-F]+', rf'\g<1>{hex(version_code)}', bc)
+    bc = re.sub(r'(\.field public static final VERSION_NAME:Ljava/lang/String; = )"[^"]*"', rf'\g<1>"{version_name}"', bc)
+    with open(bc_path, 'w', encoding='utf-8') as f:
+        f.write(bc)
+
+    ab_path = os.path.join(classes11, 'AboutPage.smali')
+    with open(ab_path, 'r', encoding='utf-8') as f:
+        ab = f.read()
+    display_ver = f'v{version_name}' if not str(version_name).startswith('v') else str(version_name)
+    ab = ab.replace('const-string v8, "v0.1.15"', f'const-string v8, "{display_ver}"')
+    with open(ab_path, 'w', encoding='utf-8') as f:
+        f.write(ab)
+
+    uc_path = os.path.join(classes11, 'ExtraSettingsUpdateChecker.smali')
+    with open(uc_path, 'r', encoding='utf-8') as f:
+        uc = f.read()
+    uc = uc.replace('const-string v5, "v0.1.15"', f'const-string v5, "{display_ver}"')
+    uc = uc.replace('ModinMobileSTS/Sts2MobileLauncher', repo_slug)
+    with open(uc_path, 'w', encoding='utf-8') as f:
+        f.write(uc)
+
+
+def sanity_checks_and_build(new_pkg, apk_name_tag, desktop_name):
+    print("\n=== 12. Static Sanity Checks & APK Build + Sign ===")
+    classes11 = os.path.join(TARGET_BASE, 'smali_classes11', 'com', 'godot', 'game')
+    build_dir = os.path.join(TARGET_BASE, 'build')
+    if os.path.exists(build_dir):
+        shutil.rmtree(build_dir)
+
+    seen_classes = {}
+    for fn in os.listdir(classes11):
+        if fn.endswith('.smali'):
+            with open(os.path.join(classes11, fn), 'r', encoding='utf-8') as f:
+                for line in f:
+                    if line.startswith('.class '):
+                        cname = line.strip().split()[-1]
+                        assert cname not in seen_classes, f"Duplicate class {cname} in {fn} and {seen_classes[cname]}"
+                        seen_classes[cname] = fn
+                        break
+
+    for root, _, files in os.walk('\\\\?\\' + TARGET_BASE):
+        for fn in files:
+            if fn.endswith(('.xml', '.smali', '.yml', '.json')):
+                p = os.path.join(root, fn)
+                with open(p, 'r', encoding='utf-8', errors='ignore') as fp:
+                    txt = fp.read()
+                assert 'com.megacrit.sts2re' not in txt, f"Leftover com.megacrit.sts2re found in {p}"
+
+    print(f"Static checks passed ({len(seen_classes)} classes in com/godot/game, 0 duplicates).")
+
+    unsigned_apk = os.path.join(SCRATCH, f'{apk_name_tag}_unsigned.apk')
+    signed_out = os.path.join(SCRATCH, 'signed_tablet_out')
+    if os.path.exists(signed_out):
+        shutil.rmtree(signed_out)
+    os.makedirs(signed_out, exist_ok=True)
+
+    run(['java', '-jar', APKTOOL_JAR, 'b', TARGET_BASE, '-o', unsigned_apk])
+    run(['java', '-jar', SIGNER_JAR, '--apks', unsigned_apk, '--out', signed_out, '--allowResign'])
+
+    signed_apks = [f for f in os.listdir(signed_out) if f.endswith('.apk')]
+    assert len(signed_apks) == 1, f"Expected 1 signed APK, found {signed_apks}"
+    signed_apk = os.path.join(signed_out, signed_apks[0])
+
+    with zipfile.ZipFile(signed_apk, 'r') as z:
+        names = z.namelist()
+        manifest_bin = z.read('AndroidManifest.xml')
+        c11 = z.read('classes11.dex')
+        assert new_pkg.encode('utf-16le') in manifest_bin, f"{new_pkg} missing in AndroidManifest.xml"
+        assert b'Lcom/godot/game/TabletGamePageLayout;' in c11
+        assert b'Lcom/godot/game/TabletModsPageLayout;' in c11
+        assert b'Lcom/godot/game/TabletVersionManagerLayout;' in c11
+        assert b'Lcom/godot/game/TabletSettingsPageLayout;' in c11
+        assert b'Lcom/godot/game/TabletAboutPageLayout;' in c11
+        assert b'Lcom/godot/game/TabletUiHelper;' in c11
+        assert b'Lcom/godot/game/GridSpacingItemDecoration;' in c11
+        assert b'Lcom/godot/game/TabletQuickKeysBarController;' in c11
+        assert b'Lcom/godot/game/TabletCrashDiagnosticsHelper;' in c11
+        assert b'Lcom/godot/game/TabletImageGalleryHelper;' in c11
+        assert b'Lcom/godot/game/TabletSnapshotHelper;' in c11
+        print(f"DEX & Manifest verified: {len(names)} entries, classes11.dex={len(c11):,} bytes")
+
+    dst = os.path.join(DESKTOP, desktop_name)
+    shutil.copy2(signed_apk, dst)
+    print(f"Copied final APK to: {dst} ({os.path.getsize(dst):,} bytes)")
+
+
+def patch_batch2_features(classes11):
+    print("\n=== 10b. Patching Batch 2 Features (Quick Keys Bar, Crash Attribution, Image Gallery, Snapshot Pinning) ===")
+
+    # 1. P1-1: InGameOverlayController attach/detach Quick Keys Bar
+    ov_path = os.path.join(classes11, 'InGameOverlayController.smali')
+    with open(ov_path, 'r', encoding='utf-8') as f:
+        ov = f.read()
+    ov = replace_once(
+        ov,
+        """    .line 223
+    invoke-direct {p0}, Lcom/godot/game/InGameOverlayController;->applyBubbleIdleAlpha()V""",
+        """    .line 223
+    invoke-direct {p0}, Lcom/godot/game/InGameOverlayController;->applyBubbleIdleAlpha()V
+
+    iget-object v0, p0, Lcom/godot/game/InGameOverlayController;->root:Landroid/widget/FrameLayout;
+
+    iget-object v2, p0, Lcom/godot/game/InGameOverlayController;->activity:Lcom/godot/game/GodotApp;
+
+    invoke-static {v0, v2}, Lcom/godot/game/TabletQuickKeysBarController;->attach(Landroid/widget/FrameLayout;Lcom/godot/game/GodotApp;)V""",
+        'InGameOverlayController.attach QuickKeysBar',
+    )
+    ov = replace_once(
+        ov,
+        """.method public detach()V
+    .locals 3""",
+        """.method public detach()V
+    .locals 3
+
+    invoke-static {}, Lcom/godot/game/TabletQuickKeysBarController;->detach()V""",
+        'InGameOverlayController.detach QuickKeysBar',
+    )
+    with open(ov_path, 'w', encoding='utf-8') as f:
+        f.write(ov)
+
+    # 2. P1-2: GamePage Crash Diagnostics & Safe Mode hook
+    gp_path = os.path.join(classes11, 'GamePage.smali')
+    with open(gp_path, 'r', encoding='utf-8') as f:
+        gp = f.read()
+    gp = replace_once(
+        gp,
+        """    .line 138
+    :goto_0
+    new-instance v2, Lcom/godot/game/GamePage$$ExternalSyntheticLambda21;""",
+        """    .line 138
+    :goto_0
+    iget-object v2, p0, Lcom/godot/game/GamePage;->context:Landroid/content/Context;
+
+    iget-object v5, p0, Lcom/godot/game/GamePage;->actions:Lcom/godot/game/ExtraSettingsActions;
+
+    invoke-static {v2, v5, v3}, Lcom/godot/game/TabletCrashDiagnosticsHelper;->attachToGamePage(Landroid/content/Context;Lcom/godot/game/ExtraSettingsActions;Landroid/widget/LinearLayout;)V
+
+    new-instance v2, Lcom/godot/game/GamePage$$ExternalSyntheticLambda21;""",
+        'GamePage CrashDiagnostics & SafeMode',
+    )
+    with open(gp_path, 'w', encoding='utf-8') as f:
+        f.write(gp)
+
+    # 3. O-2: WorkshopImageViewerActivity multi-image gallery overlay + reload helper
+    iv_path = os.path.join(classes11, 'WorkshopImageViewerActivity.smali')
+    with open(iv_path, 'r', encoding='utf-8') as f:
+        iv = f.read()
+    iv = replace_once(
+        iv,
+        '.field private imageUrl:Ljava/lang/String;',
+        '.field public imageUrl:Ljava/lang/String;',
+        'WorkshopImageViewerActivity.imageUrl visibility',
+    )
+    iv = replace_once(
+        iv,
+        """    .line 135
+    return-object v0
+.end method""",
+        """    iget-object v1, p0, Lcom/godot/game/WorkshopImageViewerActivity;->imageView:Lcom/godot/game/WorkshopImageViewerActivity$ZoomableImageView;
+
+    invoke-static {p0, v0, v1}, Lcom/godot/game/TabletImageGalleryHelper;->attachGalleryOverlay(Lcom/godot/game/WorkshopImageViewerActivity;Landroid/widget/FrameLayout;Landroid/view/View;)V
+
+    .line 135
+    return-object v0
+.end method
+
+.method public tabletReloadImage()V
+    .locals 2
+
+    iget-object v0, p0, Lcom/godot/game/WorkshopImageViewerActivity;->progress:Landroid/widget/ProgressBar;
+
+    if-eqz v0, :cond_0
+
+    const/4 v1, 0x0
+
+    invoke-virtual {v0, v1}, Landroid/widget/ProgressBar;->setVisibility(I)V
+
+    :cond_0
+    iget-object v0, p0, Lcom/godot/game/WorkshopImageViewerActivity;->error:Landroid/widget/TextView;
+
+    if-eqz v0, :cond_1
+
+    const/16 v1, 0x8
+
+    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setVisibility(I)V
+
+    :cond_1
+    invoke-direct {p0}, Lcom/godot/game/WorkshopImageViewerActivity;->loadImage()V
+
+    return-void
+.end method""",
+        'WorkshopImageViewerActivity gallery overlay',
+    )
+    with open(iv_path, 'w', encoding='utf-8') as f:
+        f.write(iv)
+
+    # 4. P2-1: LocalSaveSnapshotManager prune skip pinned + SettingsPage Snapshot Note/Pin + QuickKeys Settings Row
+    sm_path = os.path.join(classes11, 'LocalSaveSnapshotManager.smali')
+    with open(sm_path, 'r', encoding='utf-8') as f:
+        sm = f.read()
+    old_prune = """    .line 170
+    .local v1, "retention":I
+    move v2, v1
+
+    .local v2, "i":I
+    :goto_0
+    invoke-interface {v0}, Ljava/util/List;->size()I
+
+    move-result v3
+
+    if-ge v2, v3, :cond_1
+
+    .line 171
+    new-instance v3, Ljava/io/File;
+
+    invoke-direct {p0}, Lcom/godot/game/LocalSaveSnapshotManager;->getSnapshotRootDir()Ljava/io/File;
+
+    move-result-object v4
+
+    invoke-interface {v0, v2}, Ljava/util/List;->get(I)Ljava/lang/Object;
+
+    move-result-object v5
+
+    check-cast v5, Lcom/godot/game/LocalSaveSnapshotManager$Snapshot;
+
+    iget-object v5, v5, Lcom/godot/game/LocalSaveSnapshotManager$Snapshot;->id:Ljava/lang/String;
+
+    invoke-direct {v3, v4, v5}, Ljava/io/File;-><init>(Ljava/io/File;Ljava/lang/String;)V
+
+    .line 172
+    .local v3, "file":Ljava/io/File;
+    invoke-virtual {v3}, Ljava/io/File;->isFile()Z
+
+    move-result v4
+
+    if-eqz v4, :cond_0
+
+    .line 173
+    invoke-virtual {v3}, Ljava/io/File;->delete()Z
+
+    .line 170
+    .end local v3    # "file":Ljava/io/File;
+    :cond_0
+    add-int/lit8 v2, v2, 0x1
+
+    goto :goto_0
+
+    .line 176
+    .end local v2    # "i":I
+    :cond_1
+    return-void"""
+    new_prune = """    .line 170
+    .local v1, "retention":I
+    iget-object v2, p0, Lcom/godot/game/LocalSaveSnapshotManager;->context:Landroid/content/Context;
+
+    invoke-direct {p0}, Lcom/godot/game/LocalSaveSnapshotManager;->getSnapshotRootDir()Ljava/io/File;
+
+    move-result-object v3
+
+    invoke-static {v2, v3, v0, v1}, Lcom/godot/game/TabletSnapshotHelper;->pruneUnpinnedSnapshots(Landroid/content/Context;Ljava/io/File;Ljava/util/List;I)V
+
+    return-void"""
+    sm = replace_once(sm, old_prune, new_prune, 'LocalSaveSnapshotManager.pruneSnapshots pinned guard')
+    with open(sm_path, 'w', encoding='utf-8') as f:
+        f.write(sm)
+
+    sp_path = os.path.join(classes11, 'SettingsPage.smali')
+    with open(sp_path, 'r', encoding='utf-8') as f:
+        sp = f.read()
+    sp = replace_once(
+        sp,
+        """    move-object v2, p0
+
+    invoke-direct/range {v2 .. v8}, Lcom/godot/game/SettingsPage;->addSwitchRow(Landroid/widget/LinearLayout;IIIZLcom/godot/game/SettingsPage$BoolSettingOperation;)V
+
+    .line 660
+    return-object v0""",
+        """    move-object v2, p0
+
+    invoke-direct/range {v2 .. v8}, Lcom/godot/game/SettingsPage;->addSwitchRow(Landroid/widget/LinearLayout;IIIZLcom/godot/game/SettingsPage$BoolSettingOperation;)V
+
+    iget-object v4, p0, Lcom/godot/game/SettingsPage;->context:Landroid/content/Context;
+
+    invoke-static {v4, v3}, Lcom/godot/game/TabletQuickKeysBarController;->appendSettingsRow(Landroid/content/Context;Landroid/widget/LinearLayout;)V
+
+    .line 660
+    return-object v0""",
+        'SettingsPage QuickKeys row',
+    )
+    sp = replace_once(
+        sp,
+        """    .line 476
+    iget-object v0, p0, Lcom/godot/game/SettingsPage;->actions:Lcom/godot/game/ExtraSettingsActions;
+
+    iget-object v1, p0, Lcom/godot/game/SettingsPage;->context:Landroid/content/Context;
+
+    sget v2, Lcom/godot/game/R$string;->status_busy_create_local_save_snapshot:I
+
+    invoke-virtual {v1, v2}, Landroid/content/Context;->getString(I)Ljava/lang/String;
+
+    move-result-object v1
+
+    new-instance v2, Lcom/godot/game/SettingsPage$$ExternalSyntheticLambda87;
+
+    invoke-direct {v2, p0}, Lcom/godot/game/SettingsPage$$ExternalSyntheticLambda87;-><init>(Lcom/godot/game/SettingsPage;)V
+
+    invoke-interface {v0, v1, v2}, Lcom/godot/game/ExtraSettingsActions;->runAsyncOperation(Ljava/lang/String;Lcom/godot/game/ExtraSettingsRepository$ThrowingSupplier;)V
+
+    return-void""",
+        """    .line 476
+    iget-object v0, p0, Lcom/godot/game/SettingsPage;->context:Landroid/content/Context;
+
+    iget-object v1, p0, Lcom/godot/game/SettingsPage;->actions:Lcom/godot/game/ExtraSettingsActions;
+
+    invoke-static {v0, v1}, Lcom/godot/game/TabletSnapshotHelper;->promptCreateManualSnapshot(Landroid/content/Context;Lcom/godot/game/ExtraSettingsActions;)V
+
+    return-void""",
+        'SettingsPage promptCreateManualSnapshot',
+    )
+    sp = replace_once(
+        sp,
+        """    invoke-virtual {v3, v4, v5}, Landroid/content/Context;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object v3
+
+    return-object v3""",
+        """    invoke-virtual {v3, v4, v5}, Landroid/content/Context;->getString(I[Ljava/lang/Object;)Ljava/lang/String;
+
+    move-result-object v3
+
+    iget-object v4, p0, Lcom/godot/game/SettingsPage;->context:Landroid/content/Context;
+
+    invoke-static {v4, p1, v3}, Lcom/godot/game/TabletSnapshotHelper;->decorateSnapshotDisplay(Landroid/content/Context;Lcom/godot/game/LocalSaveSnapshotManager$Snapshot;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v3
+
+    return-object v3""",
+        'SettingsPage snapshotDisplayText decorate',
+    )
+    sp = replace_once(
+        sp,
+        """    invoke-virtual {v1, v2, v3}, Lcom/google/android/material/dialog/MaterialAlertDialogBuilder;->setNegativeButton(ILandroid/content/DialogInterface$OnClickListener;)Lcom/google/android/material/dialog/MaterialAlertDialogBuilder;
+
+    move-result-object v1
+
+    .line 505
+    invoke-virtual {v1}, Lcom/google/android/material/dialog/MaterialAlertDialogBuilder;->show()Landroidx/appcompat/app/AlertDialog;""",
+        """    invoke-virtual {v1, v2, v3}, Lcom/google/android/material/dialog/MaterialAlertDialogBuilder;->setNegativeButton(ILandroid/content/DialogInterface$OnClickListener;)Lcom/google/android/material/dialog/MaterialAlertDialogBuilder;
+
+    move-result-object v1
+
+    iget-object v2, p0, Lcom/godot/game/SettingsPage;->context:Landroid/content/Context;
+
+    iget-object v3, p0, Lcom/godot/game/SettingsPage;->actions:Lcom/godot/game/ExtraSettingsActions;
+
+    invoke-static {v1, v2, v3, p1}, Lcom/godot/game/TabletSnapshotHelper;->addPinButtonToRestoreDialog(Landroidx/appcompat/app/AlertDialog$Builder;Landroid/content/Context;Lcom/godot/game/ExtraSettingsActions;Ljava/util/List;)V
+
+    .line 505
+    invoke-virtual {v1}, Lcom/google/android/material/dialog/MaterialAlertDialogBuilder;->show()Landroidx/appcompat/app/AlertDialog;""",
+        'SettingsPage restoreDialog pin manager',
+    )
+    with open(sp_path, 'w', encoding='utf-8') as f:
+        f.write(sp)
+    print("Batch 2 features patched cleanly.")
+
+
+def main():
+    global ORIG_UNPACKED, ORIG_BACKUP
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--mode', choices=['coexist', 'overwrite'], default='overwrite')
+    parser.add_argument('--base-dir', default=ORIG_UNPACKED, help='Unpacked upstream HD APK directory to patch onto')
+    parser.add_argument('--version-name', default='1.0')
+    parser.add_argument('--version-code', type=int, default=1000)
+    args = parser.parse_args()
+
+    if args.base_dir != ORIG_UNPACKED:
+        ORIG_UNPACKED = os.path.abspath(args.base_dir)
+        ORIG_BACKUP = ORIG_UNPACKED + '_orig'
+
+    if args.mode == 'coexist':
+        new_pkg = 'com.megacrit.sts2tab'
+        app_zh = '杀戮尖塔2 HD 平板预览'
+        app_hant = '殺戮尖塔2 HD 平板預覽'
+        app_en = 'Slay the Spire 2 HD Tablet Preview'
+        tag = 'sts2_tablet_coexist'
+        desktop_name = f'杀戮尖塔2-HD-平板预览-v{args.version_name}.apk'
+    else:
+        new_pkg = 'com.megacrit.sts2pad'
+        app_zh = '杀戮尖塔2 HD 平板版'
+        app_hant = '殺戮尖塔2 HD 平板版'
+        app_en = 'Slay the Spire 2 HD Tablet'
+        tag = 'sts2_hd_tablet'
+        desktop_name = f'杀戮尖塔2-HD-平板版-v{args.version_name}.apk'
+
+    generated_smali = compile_tablet_java_to_smali()
+    prepare_clean_target_dir()
+
+    classes11 = os.path.join(TARGET_BASE, 'smali_classes11', 'com', 'godot', 'game')
+    for sf in generated_smali:
+        shutil.copy2(sf, os.path.join(classes11, os.path.basename(sf)))
+    with open(os.path.join(classes11, 'ModsPage$ModSpanSizeLookup.smali'), 'w', encoding='utf-8') as f:
+        f.write(MOD_SPAN_SMALI)
+    with open(os.path.join(classes11, 'SteamWorkshopActivity$WorkshopSpanSizeLookup.smali'), 'w', encoding='utf-8') as f:
+        f.write(WORKSHOP_SPAN_SMALI)
+
+    patch_extra_settings_ui(classes11)
+    patch_game_page(classes11)
+    patch_mods_page(classes11)
+    patch_version_manager_page(classes11)
+    patch_settings_page(classes11)
+    patch_about_page(classes11)
+    patch_scrollable_bottom_sheet(classes11)
+    patch_steam_workshop(classes11)
+    patch_batch2_features(classes11)
+    patch_package_and_strings(new_pkg, app_zh, app_en, app_hant)
+    patch_version_and_repo(classes11, args.version_name, args.version_code)
+    sanity_checks_and_build(new_pkg, tag, desktop_name)
+
+
+if __name__ == '__main__':
+    main()

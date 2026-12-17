@@ -1,0 +1,9 @@
+out_src/
+out_stubs/
+out_dex/
+out_smali/
+out_classes.jar
+*.apk
+__pycache__/
+*.pyc
+.DS_Store
