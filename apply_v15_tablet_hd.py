@@ -3694,11 +3694,11 @@ def main():
         desktop_name = f'杀戮尖塔2-HD-平板预览-v{args.version_name}.apk'
     else:
         new_pkg = 'com.megacrit.sts2pad'
-        app_zh = '杀戮尖塔2 HD 平板版'
-        app_hant = '殺戮尖塔2 HD 平板版'
-        app_en = 'Slay the Spire 2 HD Tablet'
+        app_zh = '杀戮尖塔2 HD'
+        app_hant = '殺戮尖塔2 HD'
+        app_en = 'Slay the Spire 2 HD'
         tag = 'sts2_hd_tablet'
-        desktop_name = f'杀戮尖塔2-HD-平板版-v{args.version_name}.apk'
+        desktop_name = '杀戮尖塔2 HD.apk'
 
     generated_smali = compile_tablet_java_to_smali()
     prepare_clean_target_dir()
